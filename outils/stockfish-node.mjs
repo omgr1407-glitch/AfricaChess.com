@@ -1,21 +1,17 @@
 // Transport Node.js : Stockfish 10 (même build WebAssembly que dans le navigateur)
 // chargé comme module, pour le harnais de calibrage et les scripts de vérification.
-import { createRequire } from 'node:module';
+import { Worker } from 'node:worker_threads';
 import { MoteurUCI } from '../web/js/analyse/moteur.js';
 
-const require = createRequire(import.meta.url);
-
 export function transportNode() {
-  const charger = require('stockfish');
-  const sf = charger();
+  // Chaque moteur dans son propre fil : instances indépendantes (tables de hachage séparées).
+  const fil = new Worker(new URL('./stockfish-fil.cjs', import.meta.url));
   let rappel = () => {};
-  sf.onmessage = (l) => { if (typeof l === 'string') rappel(l); };
-  // Le module ne garde pas Node en vie à lui seul pendant une recherche.
-  const maintien = setInterval(() => {}, 1 << 30);
+  fil.on('message', (l) => rappel(l));
   return {
-    envoyer: (ligne) => sf.postMessage(ligne, true),
+    envoyer: (ligne) => fil.postMessage(ligne),
     surLigne: (cb) => { rappel = cb; },
-    fermer: () => { clearInterval(maintien); try { sf.postMessage('quit', true); } catch { /* rien */ } },
+    fermer: () => { fil.postMessage('quit'); fil.terminate(); },
   };
 }
 
