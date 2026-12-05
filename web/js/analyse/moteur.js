@@ -127,13 +127,14 @@ export class MoteurUCI {
    * @param {number} [demande.tempsMs] limite en temps
    * @param {number} [demande.multipv=1]
    * @param {number} [demande.priorite=PRIORITE.FOND]
+   * @param {string[]} [demande.coupsCherches] limiter la recherche à ces coups UCI (searchmoves)
    * @param {(info) => void} [demande.surProgres]
    * @returns {{ id: number, promesse: Promise<object>, annuler: () => void }}
    */
-  analyser({ fen, coups = [], noeuds, tempsMs, multipv = 1, priorite = PRIORITE.FOND, surProgres } = {}) {
+  analyser({ fen, coups = [], noeuds, tempsMs, multipv = 1, priorite = PRIORITE.FOND, surProgres, coupsCherches = [] } = {}) {
     if (!noeuds && !tempsMs) throw new Error('Une analyse doit être limitée par nœuds ou par temps.');
     const tache = {
-      id: this._prochainId++, fen, coups, noeuds, tempsMs, multipv, priorite, surProgres,
+      id: this._prochainId++, fen, coups, noeuds, tempsMs, multipv, priorite, surProgres, coupsCherches,
       lignes: new Map(), derniereInfo: null, etat: 'en-attente',
     };
     tache.promesse = new Promise((resoudre, rejeter) => { tache.resoudre = resoudre; tache.rejeter = rejeter; });
@@ -185,6 +186,7 @@ export class MoteurUCI {
     const limites = [];
     if (t.noeuds) limites.push(`nodes ${t.noeuds}`);
     if (t.tempsMs) limites.push(`movetime ${t.tempsMs}`);
+    if (t.coupsCherches.length) limites.push(`searchmoves ${t.coupsCherches.join(' ')}`);
     this._t.envoyer(`go ${limites.join(' ')}`);
   }
 
