@@ -2,27 +2,52 @@
 // 3 moments clés (plus grosses pertes), puis catégorie de chaque coup.
 // Analyse limitée par nœuds, en arrière-plan (Web Worker), interruptible.
 //
-// Seuils des catégories : provisoires (docs/decisions.md), à aligner sur la
-// logique du prototype « Coach d'échecs » à l'étape 5.
+// Catégories : reprises du prototype « Coach d'échecs » (docs/decisions.md).
+// On mesure la perte de CHANCE DE GAIN (0 à 100) du joueur qui vient de jouer,
+// pas la perte en pions : perdre 2 pions à +8 est sans conséquence, à égalité
+// c'est une gaffe. Le meilleur coup du moteur est toujours « Meilleur ».
+// Théorie, Brillant et Occasion manquée (facultatives) ne sont pas reprises en phase 0.
 import { Partie } from '../regles/regles.js';
 import { PRIORITE, scoreEnPions } from './moteur.js';
 
 export const CATEGORIES = [
-  { id: 'meilleur', nom: 'Meilleur coup', symbole: '★', perteMax: 0.15 },
-  { id: 'bon', nom: 'Bon coup', symbole: '✓', perteMax: 0.5 },
-  { id: 'imprecision', nom: 'Imprécision', symbole: '?!', perteMax: 1.0 },
-  { id: 'erreur', nom: 'Erreur', symbole: '?', perteMax: 2.5 },
+  { id: 'meilleur', nom: 'Meilleur coup', symbole: '★', perteMax: 0 },
+  { id: 'excellent', nom: 'Excellent', symbole: '!', perteMax: 2 },
+  { id: 'bon', nom: 'Bon coup', symbole: '✓', perteMax: 5 },
+  { id: 'imprecision', nom: 'Imprécision', symbole: '?!', perteMax: 10 },
+  { id: 'erreur', nom: 'Erreur', symbole: '?', perteMax: 20 },
   { id: 'gaffe', nom: 'Gaffe', symbole: '??', perteMax: Infinity },
 ];
 
-const PLAFOND = 10; // évaluations bornées à ±10 pions pour mesurer les pertes
-
-export function categoriePour(perte, estMeilleur) {
-  if (estMeilleur) return CATEGORIES[0];
-  return CATEGORIES.find((c) => perte <= c.perteMax);
+/**
+ * Chance de gain des Blancs (0 à 100) à partir d'une évaluation en pions
+ * (point de vue des Blancs ; un mat vaut ±(100 − distance), voir scoreEnPions).
+ * Formule de Lichess, reprise du prototype.
+ */
+export function chanceGain(evalPions) {
+  if (evalPions >= 50) return 100;
+  if (evalPions <= -50) return 0;
+  const cp = evalPions * 100;
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 }
 
-const borner = (v) => Math.max(-PLAFOND, Math.min(PLAFOND, v));
+/** Perte de chance de gain (≥ 0) du joueur `couleur` entre deux évaluations. */
+export function perteChance(evalAvant, evalApres, couleur) {
+  const pdv = (x) => (couleur === 'w' ? x : 100 - x);
+  return Math.max(0, pdv(chanceGain(evalAvant)) - pdv(chanceGain(evalApres)));
+}
+
+/** Précision d'un coup (0 à 100), formule de Lichess ; 100 pour le meilleur coup. */
+export function precision(perte, estMeilleur) {
+  if (estMeilleur) return 100;
+  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * perte) - 3.1669));
+}
+
+/** Catégorie d'un coup. Seuils : excellent < 2, bon < 5, imprécision < 10, erreur < 20, gaffe ≥ 20. */
+export function categoriePour(perte, estMeilleur) {
+  if (estMeilleur) return CATEGORIES[0];
+  return CATEGORIES.slice(1).find((c) => perte < c.perteMax);
+}
 
 /** Positions successives d'une partie : [{ fen, trait, terminale, evalFixe }] et coups UCI. */
 export function positionsDe({ fenDepart, coups }) {
@@ -80,10 +105,7 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
       throw new Error('Revue annulée');
     }
   };
-  const pertes = (evals) => coups.map((c, i) => {
-    const signe = c.couleur === 'w' ? 1 : -1;
-    return Math.max(0, signe * (borner(evals[i]) - borner(evals[i + 1])));
-  });
+  const pertes = (evals) => coups.map((c, i) => perteChance(evals[i], evals[i + 1], c.couleur));
 
   // Passe 1 : toutes les positions, peu de nœuds.
   for (let i = 0; i < positions.length; i++) {
@@ -111,11 +133,10 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
     }
   }
   const moments = indicesMoments.map((i) => {
-    const signe = coups[i].couleur === 'w' ? 1 : -1;
-    const perte = Math.max(0, signe * (borner(evalComplet[i]) - borner(evalComplet[i + 1])));
+    const perte = perteChance(evalComplet[i], evalComplet[i + 1], coups[i].couleur);
     const estMeilleur = meilleurComplet[i] === coups[i].uci;
     return {
-      demiCoup: i, coup: coups[i], perte, categorie: categoriePour(perte, estMeilleur),
+      demiCoup: i, coup: coups[i], perte, categorie: categoriePour(perte, estMeilleur), precision: precision(perte, estMeilleur),
       meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
     };
   });
@@ -136,6 +157,7 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
   const detailCoups = coups.map((c, i) => ({
     demiCoup: i, san: c.san, uci: c.uci, couleur: c.couleur, perte: pertesCompletes[i],
     categorie: categoriePour(pertesCompletes[i], meilleurComplet[i] === c.uci),
+    precision: precision(pertesCompletes[i], meilleurComplet[i] === c.uci),
     meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
   }));
   return { moments, coups: detailCoups, evaluations: evalComplet, tempsMomentsMs, tempsCompletMs: maintenant() - debut };

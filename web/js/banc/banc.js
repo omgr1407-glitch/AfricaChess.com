@@ -144,7 +144,7 @@ async function mesurerRevue(ref) {
     demiCoups: ref.coups.length,
     momentsMs: r.tempsMomentsMs,
     completMs: r.tempsCompletMs,
-    moments: r.moments.map((m) => `${Math.floor(m.demiCoup / 2) + 1}${m.coup.couleur === 'w' ? '.' : '…'} ${m.coup.san} (${m.categorie.nom}, −${m.perte.toFixed(1)})`),
+    moments: r.moments.map((m) => `${Math.floor(m.demiCoup / 2) + 1}${m.coup.couleur === 'w' ? '.' : '…'} ${m.coup.san} (${m.categorie.nom}, −${m.perte.toFixed(0)} % de chance de gain)`),
     pendantRevue: { ips: img.ips, pireImageMs: img.pireMs, longuesTaches: lt.nombre, pireTacheMs: lt.max },
   };
   journal(`Revue complète en ${s(r.tempsCompletMs)} ; interface pendant la revue : ${img.ips.toFixed(0)} images/s.`);
