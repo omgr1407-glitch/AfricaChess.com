@@ -1,0 +1,42 @@
+{
+  "id": "fatou",
+  "nom": "Fatou",
+  "initiales": "F",
+  "couleur": "#e0703a",
+  "description": "Collégienne à Angré",
+  "niveau_indicatif": 4.5,
+  "profondeur": 1,
+  "noeuds_b": 300,
+  "vigilance": 0.35,
+  "livre": {},
+  "profondeur_livre": 0,
+  "style": {
+    "dame_precoce": 0.0,
+    "echanges": 0.0,
+    "securite_roi": 0.0,
+    "poussees_pions": 0.0,
+    "captures": 0.3,
+    "attaque_f7": 0.0
+  },
+  "hasard": 0.6,
+  "repliques": {
+    "presentation": [
+      "Bonjour ! Le Maître dit que je dois jouer avec tout le monde.",
+      "Je joue vite, hein, je n'aime pas attendre.",
+      "On commence ?"
+    ],
+    "prise": [
+      "Merci pour le cadeau !"
+    ],
+    "echec_subi": [
+      "Oh, encore un échec…"
+    ],
+    "gaffe_joueur": [
+      "Ah, tu l'as oubliée, celle-là !"
+    ],
+    "victoire": [],
+    "defaite": [],
+    "nulle": []
+  },
+  "conseil": "Fatou laisse souvent ses pièces sans protection. À chaque coup, regarde ce qu'elle a oublié."
+}

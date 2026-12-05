@@ -1,0 +1,87 @@
+{
+  "id": "brou",
+  "nom": "M. Brou",
+  "initiales": "MB",
+  "couleur": "#3a7be0",
+  "description": "Gardien de parking à la Riviera",
+  "niveau_indicatif": 5.5,
+  "profondeur": 1,
+  "noeuds_b": 600,
+  "vigilance": 0.8,
+  "livre": {
+    "blancs": {
+      "lignes": [
+        [
+          "e4",
+          "e5",
+          "Qh5"
+        ],
+        [
+          "e4",
+          "e5",
+          "Bc4",
+          "Nc6",
+          "Qh5"
+        ],
+        [
+          "e4",
+          "e5",
+          "Bc4",
+          "Nc6",
+          "Qf3"
+        ]
+      ],
+      "systemes": [
+        [
+          "e4",
+          [
+            "Qh5",
+            "Qf3"
+          ]
+        ]
+      ]
+    },
+    "noirs_contre_e4": {
+      "systemes": [
+        [
+          "e5",
+          [
+            "Qf6",
+            "Qh4"
+          ]
+        ]
+      ]
+    }
+  },
+  "profondeur_livre": 4,
+  "style": {
+    "dame_precoce": 0.9,
+    "echanges": 0.2,
+    "securite_roi": 0.0,
+    "poussees_pions": 0.0,
+    "captures": 0.0,
+    "attaque_f7": 0.6
+  },
+  "hasard": 0.3,
+  "repliques": {
+    "presentation": [
+      "Ah, un jeune joueur !",
+      "Moi, je n'aime pas perdre de temps. La dame, c'est la reine : elle sort la première !",
+      "Fais attention à ton petit pion en f7…"
+    ],
+    "prise": [
+      "La dame passe partout !"
+    ],
+    "echec_subi": [
+      "Hé, doucement !"
+    ],
+    "gaffe_joueur": [
+      "Je l'avais dit, il faut surveiller !"
+    ],
+    "victoire": [],
+    "defaite": [],
+    "nulle": []
+  },
+  "conseil": "Il va sortir sa dame très tôt. Protège f7, puis développe tes pièces en attaquant sa dame : chaque attaque te fait gagner du temps.",
+  "tolerance_livre": 2.0
+}

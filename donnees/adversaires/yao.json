@@ -1,0 +1,76 @@
+{
+  "id": "yao",
+  "nom": "Mme Yao",
+  "initiales": "MY",
+  "couleur": "#7a3ae0",
+  "description": "Professeure de mathématiques",
+  "niveau_indicatif": 9.5,
+  "profondeur": 3,
+  "noeuds_b": 5000,
+  "vigilance": 0.92,
+  "livre": {
+    "blancs": {
+      "systemes": [
+        [
+          "d4",
+          "Bf4",
+          "e3",
+          "Nf3",
+          "c3",
+          "Bd3",
+          "Nbd2",
+          "O-O"
+        ]
+      ]
+    },
+    "noirs_contre_e4": {
+      "systemes": [
+        [
+          "c6",
+          "d5",
+          "Bf5"
+        ]
+      ]
+    },
+    "noirs_contre_d4": {
+      "systemes": [
+        [
+          "d5",
+          "Nf6",
+          "e6"
+        ]
+      ]
+    }
+  },
+  "profondeur_livre": 10,
+  "style": {
+    "dame_precoce": 0.0,
+    "echanges": 0.3,
+    "securite_roi": 0.6,
+    "poussees_pions": 0.1,
+    "captures": 0.1,
+    "attaque_f7": 0.0
+  },
+  "hasard": 0.15,
+  "repliques": {
+    "presentation": [
+      "Bonjour. Asseyez-vous.",
+      "Aux échecs comme en mathématiques, chaque coup doit avoir une raison.",
+      "Montrez-moi votre raisonnement."
+    ],
+    "prise": [
+      "Erreur de calcul, je crois."
+    ],
+    "echec_subi": [
+      "Intéressant."
+    ],
+    "gaffe_joueur": [
+      "Revérifiez toujours avant de valider."
+    ],
+    "victoire": [],
+    "defaite": [],
+    "nulle": []
+  },
+  "conseil": "Mme Yao ne fait presque pas de cadeaux. Ne cherche pas à gagner vite : développe-toi, mets ton roi à l'abri et attends son erreur.",
+  "tolerance_livre": 1.0
+}
