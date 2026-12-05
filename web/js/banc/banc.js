@@ -116,7 +116,11 @@ async function positionsDeReference() {
 async function mesurerAdversaires(ref) {
   const { ClientAdversaires } = await import('../adversaires/client.js');
   const client = new ClientAdversaires();
-  await client.pret();
+  // Délai de garde : un Worker qui ne répond pas doit donner une erreur lisible, pas une attente sans fin.
+  const garde = (promesse, quoi) => Promise.race([promesse, attendre(30000).then(() => {
+    throw new Error(`${quoi} : pas de réponse après 30 s`);
+  })]);
+  await garde(client.pret(), 'Démarrage du Worker des adversaires');
   // Positions de la partie de référence (hors ouverture), avec leur historique : 1 sur 4 à partir du demi-coup 8.
   const p = new Partie();
   const demandes = [];
@@ -130,12 +134,12 @@ async function mesurerAdversaires(ref) {
     const profil = await (await fetch(new URL(`../../data/adversaires/${id}.json`, import.meta.url))).json();
     for (const approche of ['A', 'B']) {
       // Un coup d'échauffement non mesuré : le démarrage du moteur B n'est pas un temps de coup.
-      if (id === 'fatou') await client.jouer({ ...demandes[0], profil, approche, hasard: new Hasard('echauffement').exporter() });
+      if (id === 'fatou') await garde(client.jouer({ ...demandes[0], profil, approche, hasard: new Hasard('echauffement').exporter() }), `${profil.nom}, approche ${approche}, premier coup`);
       const durees = [];
       for (const [k, d] of demandes.entries()) {
         const hasard = new Hasard(`banc-${id}-${approche}-${k}`).exporter();
         const t0 = performance.now();
-        await client.jouer({ ...d, profil, approche, hasard });
+        await garde(client.jouer({ ...d, profil, approche, hasard }), `${profil.nom}, approche ${approche}`);
         durees.push(performance.now() - t0);
       }
       const l = { id, nom: profil.nom, approche, positions: durees.length, medianeMs: quantile(durees, 0.5), p95Ms: quantile(durees, 0.95), maxMs: Math.max(...durees), noeudsB: profil.noeuds_b, profondeur: profil.profondeur };

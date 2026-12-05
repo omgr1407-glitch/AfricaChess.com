@@ -50,6 +50,11 @@ et `B-200.md` ; journaux bruts (non versionnés) : `outils/harnais/resultats/bru
 | M. Brou | 5,5 ms / 158 ms | 18,0 ms / 189 ms | non mesuré |
 | Mme Yao | 10,4 ms / 143 ms | 22,7 ms / 172 ms | non mesuré |
 
+**Galaxy A05 : non mesuré.** Le 5 décembre 2026, le banc v3 a tourné plus de 30 minutes sur le
+téléphone sans donner de résultat (cause inconnue : aucune erreur affichée). Le porteur de projet a
+choisi de passer à la suite. Le banc a depuis un délai de garde de 30 s par coup, pour afficher une
+erreur au lieu d'attendre sans fin. Mesure à refaire avant le test humain (étape 7).
+
 Le temps sur le Galaxy A05 se mesure avec le banc v3 (section « Temps d'un coup de
 chaque adversaire »). Dans la visionneuse Claude, sur la machine de développement,
 le banc v3 donne une médiane de 7 à 25 ms et un maximum de 116 ms, sans aucune
