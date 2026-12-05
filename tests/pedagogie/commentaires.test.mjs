@@ -59,3 +59,10 @@ test("erreur de l'adversaire : la punition est montrée", () => {
 test('suite en notation française', () => {
   assert.equal(suiteEnFrancais('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', ['g1f3', 'b8c6', 'f1c4'], 2), 'Cf3 Cc6');
 });
+
+test("imprécision de l'adversaire : formulation plus douce", () => {
+  const { coup, precedent, demiCoup } = dernier(['e4', 'Nf6']);
+  const r = commenter({ coup, coupPrecedentMemeCamp: precedent, demiCoup, categorie: 'imprecision', evalAvant: 0.3, evalApres: 0.9,
+    meilleurUci: 'e7e5', pvAvant: ['e7e5'], pvApres: ['e4e5'], joueur: 'w', nomAdversaire: 'Fatou' }, textes);
+  assert.equal(r.lignes[0], 'Coup imprécis de Fatou : e5 en profitait.');
+});

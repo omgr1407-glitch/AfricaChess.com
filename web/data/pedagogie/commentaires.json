@@ -1,12 +1,42 @@
 {
   "source": "Règles et formulations reprises du prototype « Coach d'échecs » (voir docs/decisions.md), adaptées au tutoiement du jeu.",
   "pieces": {
-    "p": { "nom": "pion", "un": "un pion", "ton": "ton pion", "feminin": false },
-    "n": { "nom": "cavalier", "un": "un cavalier", "ton": "ton cavalier", "feminin": false },
-    "b": { "nom": "fou", "un": "un fou", "ton": "ton fou", "feminin": false },
-    "r": { "nom": "tour", "un": "une tour", "ton": "ta tour", "feminin": true },
-    "q": { "nom": "dame", "un": "la dame", "ton": "ta dame", "feminin": true },
-    "k": { "nom": "roi", "un": "le roi", "ton": "ton roi", "feminin": false }
+    "p": {
+      "nom": "pion",
+      "un": "un pion",
+      "ton": "ton pion",
+      "feminin": false
+    },
+    "n": {
+      "nom": "cavalier",
+      "un": "un cavalier",
+      "ton": "ton cavalier",
+      "feminin": false
+    },
+    "b": {
+      "nom": "fou",
+      "un": "un fou",
+      "ton": "ton fou",
+      "feminin": false
+    },
+    "r": {
+      "nom": "tour",
+      "un": "une tour",
+      "ton": "ta tour",
+      "feminin": true
+    },
+    "q": {
+      "nom": "dame",
+      "un": "la dame",
+      "ton": "ta dame",
+      "feminin": true
+    },
+    "k": {
+      "nom": "roi",
+      "un": "le roi",
+      "ton": "ton roi",
+      "feminin": false
+    }
   },
   "joueur": {
     "mat_final": "Échec et mat ! Bravo, la partie est gagnée.",
@@ -34,7 +64,9 @@
     "mat_final": "Échec et mat : {nom} gagne la partie.",
     "erreur_punir": "{nom} se trompe ici. Tu pouvais en profiter avec {reponse}.",
     "erreur_generale": "{nom} se trompe ici : sa position devient moins bonne.",
-    "bon": "Coup solide de {nom}."
+    "bon": "Coup solide de {nom}.",
+    "imprecision_punir": "Coup imprécis de {nom} : {reponse} en profitait.",
+    "imprecision": "Coup imprécis de {nom}."
   },
   "conseil": "Conseil : {texte}",
   "conseils_ouverture": {

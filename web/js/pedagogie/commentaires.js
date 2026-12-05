@@ -105,10 +105,11 @@ export function commenter(e, textes) {
     const t = textes.adversaire;
     if (estMat) return { lignes: [remplir(t.mat_final, { nom: e.nomAdversaire })], fleche: null, raison: 'mat' };
     if (mauvais) {
+      const leger = e.categorie === 'imprecision';
       if (reponse) {
-        lignes.push(remplir(t.erreur_punir, { nom: e.nomAdversaire, reponse }));
+        lignes.push(remplir(leger ? t.imprecision_punir : t.erreur_punir, { nom: e.nomAdversaire, reponse }));
         fleche = { de: reponseCoup.from, vers: reponseCoup.to };
-      } else lignes.push(remplir(t.erreur_generale, { nom: e.nomAdversaire }));
+      } else lignes.push(remplir(leger ? t.imprecision : t.erreur_generale, { nom: e.nomAdversaire }));
       raison = 'erreur-adversaire';
     } else lignes.push(remplir(t.bon, { nom: e.nomAdversaire }));
     return { lignes, fleche, raison };
