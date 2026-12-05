@@ -1,0 +1,134 @@
+{
+  "nbParties": 60,
+  "a08": {
+    "yaoBrou": null,
+    "yaoFatou": null,
+    "brouFatou": 0.9083333333333333,
+    "parties": {
+      "yaoBrou": 0,
+      "yaoFatou": 0,
+      "brouFatou": 60
+    },
+    "ok": {
+      "yaoBrou": false,
+      "yaoFatou": false,
+      "brouFatou": false
+    }
+  },
+  "a09": {
+    "brouDameAvant4": 1,
+    "yaoLondres": null,
+    "fatouEnPrise": 0.9333333333333333,
+    "parties": {
+      "brouBlancs": 30,
+      "yaoBlancs": 0,
+      "fatouParties": 60
+    },
+    "ok": {
+      "brou": true,
+      "yao": false,
+      "fatou": true
+    }
+  },
+  "a11": {
+    "erreursSansCause": 0,
+    "yaoGrossesPertes": 0,
+    "yaoGrossesPertesHorsCause": 0,
+    "exemplesHorsCause": [],
+    "ok": true
+  },
+  "moyEnPrise": {
+    "fatou": 3.8333333333333335,
+    "brou": 1.0166666666666666,
+    "yao": 0
+  },
+  "causes": {
+    "fatou": {
+      "choix-normal": 2407,
+      "menace-non-vue": 176,
+      "aucun-coup-sur": 54,
+      "preference-style": 30
+    },
+    "brou": {
+      "livre": 100,
+      "choix-normal": 2343,
+      "preference-style": 187,
+      "menace-non-vue": 23,
+      "aucun-coup-sur": 38
+    },
+    "yao": {}
+  },
+  "erreurs": {
+    "fatou": {
+      "total": 505,
+      "coups": 2667,
+      "causes": {
+        "horizon": 487,
+        "menace-non-vue": 18
+      }
+    },
+    "brou": {
+      "total": 372,
+      "coups": 2691,
+      "causes": {
+        "horizon": 366,
+        "menace-non-vue": 6
+      }
+    },
+    "yao": {
+      "total": 0,
+      "coups": 0,
+      "causes": {}
+    }
+  },
+  "tempsStats": {
+    "fatou": {
+      "mediane": 12.6,
+      "p95": 24.4,
+      "max": 93.5
+    },
+    "brou": {
+      "mediane": 18.3,
+      "p95": 32.9,
+      "max": 119.9
+    }
+  },
+  "fins": {
+    "mat": 57,
+    "triple-repetition": 3
+  },
+  "score": {
+    "fatou": {
+      "fatou": 0,
+      "brou": 5.5,
+      "yao": 0
+    },
+    "brou": {
+      "fatou": 54.5,
+      "brou": 0,
+      "yao": 0
+    },
+    "yao": {
+      "fatou": 0,
+      "brou": 0,
+      "yao": 0
+    }
+  },
+  "nb": {
+    "fatou": {
+      "fatou": 0,
+      "brou": 60,
+      "yao": 0
+    },
+    "brou": {
+      "fatou": 60,
+      "brou": 0,
+      "yao": 0
+    },
+    "yao": {
+      "fatou": 0,
+      "brou": 0,
+      "yao": 0
+    }
+  }
+}
