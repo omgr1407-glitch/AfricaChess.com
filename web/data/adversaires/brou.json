@@ -6,7 +6,7 @@
   "description": "Gardien de parking à la Riviera",
   "niveau_indicatif": 5.5,
   "profondeur": 1,
-  "noeuds_b": 600,
+  "noeuds_b": 1500,
   "vigilance": 0.8,
   "livre": {
     "blancs": {
