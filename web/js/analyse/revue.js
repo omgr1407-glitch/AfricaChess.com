@@ -70,9 +70,27 @@ export function positionsDe({ fenDepart, coups }) {
 }
 
 /**
+ * Positions d'une partie à partir des coups détaillés (Partie#historiqueDetaille, avec fenAvant
+ * et fenApres) : rien n'est rejoué, donc aucune longue tâche sur le fil principal.
+ * @param {object[]} detail coups détaillés
+ * @param {{ raison: string|null, resultat: string }} fin état de fin de la partie
+ */
+export function positionsDepuisCoups(fenDepart, detail, fin) {
+  const traitDe = (fen) => fen.split(' ')[1];
+  const positions = [{ fen: fenDepart, trait: traitDe(fenDepart), evalFixe: null }];
+  for (const c of detail) positions.push({ fen: c.fenApres, trait: traitDe(c.fenApres), evalFixe: null });
+  // Seule la dernière position peut être une fin sur l'échiquier (pas l'abandon ni la nulle acceptée).
+  const derniere = positions[positions.length - 1];
+  if (fin && fin.raison === 'mat') derniere.evalFixe = fin.resultat === '1-0' ? 100 : -100;
+  else if (fin && ['pat', 'materiel-insuffisant', 'cinquante-coups', 'triple-repetition'].includes(fin.raison)) derniere.evalFixe = 0;
+  return { positions, coups: detail };
+}
+
+/**
  * Analyse une partie.
  * @param {import('./moteur.js').MoteurUCI} moteur
- * @param {{ fenDepart: string, coups: string[] }} partie coups en SAN
+ * @param {{ fenDepart: string, coups: string[], detail?: object[], fin?: object }} partie coups en SAN ;
+ *        avec `detail` (coups détaillés) et `fin`, les positions sont prises telles quelles (positionsDepuisCoups)
  * @param {object} [options]
  * @param {number} [options.noeudsRapide=30000] nœuds par position, première passe
  * @param {number} [options.noeudsComplet=150000] nœuds par position, passe complète
@@ -81,7 +99,8 @@ export function positionsDe({ fenDepart, coups }) {
  */
 export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noeudsComplet = 150000, surProgres = () => {}, jeton = { annule: false } } = {}) {
   const debut = maintenant();
-  const { positions, coups } = positionsDe(partie);
+  const { positions, coups } = partie.detail ? positionsDepuisCoups(partie.fenDepart, partie.detail, partie.fin) : positionsDe(partie);
+  const pvComplet = new Array(positions.length);
   const evalRapide = new Array(positions.length);
   const evalComplet = new Array(positions.length);
   const meilleurComplet = new Array(positions.length);
@@ -89,12 +108,12 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
 
   const analyser = async (i, noeuds) => {
     const pos = positions[i];
-    if (pos.evalFixe !== null) return { eval: pos.evalFixe, meilleur: null };
+    if (pos.evalFixe !== null) return { eval: pos.evalFixe, meilleur: null, pv: [] };
     const tache = moteur.analyser({ fen: pos.fen, noeuds, priorite: PRIORITE.REVUE });
     enCours.add(tache);
     try {
       const r = await tache.promesse;
-      return { eval: scoreEnPions(r.lignes[0].score, pos.trait), meilleur: r.meilleur };
+      return { eval: scoreEnPions(r.lignes[0].score, pos.trait), meilleur: r.meilleur, pv: r.lignes[0].pv };
     } finally {
       enCours.delete(tache);
     }
@@ -129,6 +148,7 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
         const r = await analyser(j, noeudsComplet);
         evalComplet[j] = r.eval;
         meilleurComplet[j] = r.meilleur;
+        pvComplet[j] = r.pv;
       }
     }
   }
@@ -138,6 +158,7 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
     return {
       demiCoup: i, coup: coups[i], perte, categorie: categoriePour(perte, estMeilleur), precision: precision(perte, estMeilleur),
       meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
+      pvAvant: pvComplet[i] || [], pvApres: pvComplet[i + 1] || [],
     };
   });
   const tempsMomentsMs = maintenant() - debut;
@@ -150,6 +171,7 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
       const r = await analyser(i, noeudsComplet);
       evalComplet[i] = r.eval;
       meilleurComplet[i] = r.meilleur;
+      pvComplet[i] = r.pv;
     }
     surProgres({ passe: 2, fait: i + 1, total: positions.length });
   }
@@ -159,6 +181,7 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
     categorie: categoriePour(pertesCompletes[i], meilleurComplet[i] === c.uci),
     precision: precision(pertesCompletes[i], meilleurComplet[i] === c.uci),
     meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
+    pvAvant: pvComplet[i] || [], pvApres: pvComplet[i + 1] || [],
   }));
   return { moments, coups: detailCoups, evaluations: evalComplet, tempsMomentsMs, tempsCompletMs: maintenant() - debut };
 }

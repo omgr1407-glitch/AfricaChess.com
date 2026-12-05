@@ -41,3 +41,15 @@ test('précision', () => {
   assert.ok(precision(10, false) > 60 && precision(10, false) < 64);
   assert.equal(precision(200, false), 0);
 });
+
+test('positions prises dans la partie identiques aux positions rejouées', async () => {
+  const { Partie } = await import('../../web/js/regles/regles.js');
+  const { positionsDe, positionsDepuisCoups } = await import('../../web/js/analyse/revue.js');
+  // Mat du berger : la dernière position est une fin sur l'échiquier.
+  const coups = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
+  const p = new Partie({ coups });
+  const a = positionsDe({ fenDepart: p.fenDepart, coups });
+  const b = positionsDepuisCoups(p.fenDepart, p.historiqueDetaille(), p.etatFin());
+  assert.deepEqual(b.positions, a.positions);
+  assert.equal(b.positions.at(-1).evalFixe, 100);
+});
