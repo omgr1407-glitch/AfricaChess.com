@@ -57,3 +57,23 @@ test('moteur : analyse limitée, MultiPV, file à priorités et annulation', asy
   const c = await m.analyser({ fen: DEPART, coups: ['e2e4'], noeuds: 5000 }).promesse;
   assert.ok(c.meilleur);
 });
+
+test('revue : coups notés dans la même recherche (mat du berger)', async () => {
+  const { analyserPartie } = await import('../../web/js/analyse/revue.js');
+  const { Partie } = await import('../../web/js/regles/regles.js');
+  const coups = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
+  const p = new Partie({ coups });
+  const moteur = creerMoteurNode();
+  try {
+    await moteur.pret();
+    const r = await analyserPartie(moteur, { fenDepart: p.fenDepart, coups, detail: p.historiqueDetaille(), fin: p.etatFin() }, { noeudsRapide: 20000, noeudsComplet: 50000 });
+    assert.equal(r.coups.length, 7);
+    assert.equal(r.moments.length, 3);
+    assert.equal(r.coups[5].categorie.id, 'gaffe', '3... Cf6 permet le mat');
+    assert.equal(r.coups[6].categorie.id, 'meilleur', '4. Dxf7#');
+    assert.ok(r.moments.some((m) => m.demiCoup === 5));
+    assert.equal(r.evaluations.at(-1), 100);
+  } finally {
+    moteur.fermer();
+  }
+});

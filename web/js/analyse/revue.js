@@ -100,20 +100,18 @@ export function positionsDepuisCoups(fenDepart, detail, fin) {
 export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noeudsComplet = 150000, surProgres = () => {}, jeton = { annule: false } } = {}) {
   const debut = maintenant();
   const { positions, coups } = partie.detail ? positionsDepuisCoups(partie.fenDepart, partie.detail, partie.fin) : positionsDe(partie);
-  const pvComplet = new Array(positions.length);
-  const evalRapide = new Array(positions.length);
-  const evalComplet = new Array(positions.length);
-  const meilleurComplet = new Array(positions.length);
+  // Par position : évaluation, meilleur coup et ligne du moteur, pour chaque budget.
+  const res = { [noeudsRapide]: new Array(positions.length), [noeudsComplet]: new Array(positions.length) };
+  // Par coup : score du coup joué, mesuré dans la même recherche limitée à ce coup (searchmoves).
+  const joue = { [noeudsRapide]: new Array(coups.length), [noeudsComplet]: new Array(coups.length) };
   const enCours = new Set();
 
-  const analyser = async (i, noeuds) => {
-    const pos = positions[i];
-    if (pos.evalFixe !== null) return { eval: pos.evalFixe, meilleur: null, pv: [] };
-    const tache = moteur.analyser({ fen: pos.fen, noeuds, priorite: PRIORITE.REVUE });
+  const chercher = async (fen, trait, noeuds, coupsCherches) => {
+    const tache = moteur.analyser({ fen, noeuds, priorite: PRIORITE.REVUE, coupsCherches });
     enCours.add(tache);
     try {
       const r = await tache.promesse;
-      return { eval: scoreEnPions(r.lignes[0].score, pos.trait), meilleur: r.meilleur, pv: r.lignes[0].pv };
+      return { eval: scoreEnPions(r.lignes[0].score, trait), meilleur: r.meilleur, pv: r.lignes[0].pv };
     } finally {
       enCours.delete(tache);
     }
@@ -124,15 +122,49 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
       throw new Error('Revue annulée');
     }
   };
-  const pertes = (evals) => coups.map((c, i) => perteChance(evals[i], evals[i + 1], c.couleur));
-
-  // Passe 1 : toutes les positions, peu de nœuds.
-  for (let i = 0; i < positions.length; i++) {
+  const position = async (i, noeuds) => {
     verifierAnnulation();
-    evalRapide[i] = (await analyser(i, noeudsRapide)).eval;
-    surProgres({ passe: 1, fait: i + 1, total: positions.length });
+    if (res[noeuds][i] === undefined) {
+      const pos = positions[i];
+      res[noeuds][i] = pos.evalFixe !== null ? { eval: pos.evalFixe, meilleur: null, pv: [] } : await chercher(pos.fen, pos.trait, noeuds);
+    }
+    return res[noeuds][i];
+  };
+  /**
+   * Perte de chance de gain d'un coup : meilleur coup et coup joué comparés dans des
+   * recherches de même budget depuis la même position. Comparer deux positions
+   * successives donne des écarts trompeurs avec peu de nœuds (Stockfish 10 note la
+   * position initiale +1,0 puis +0,0 après 1.e4 à 150 000 nœuds).
+   */
+  const perteDe = async (i, noeuds) => {
+    const avant = await position(i, noeuds);
+    const c = coups[i];
+    if (joue[noeuds][i] === undefined) {
+      verifierAnnulation();
+      joue[noeuds][i] = avant.meilleur === c.uci ? avant.eval : (await chercher(positions[i].fen, positions[i].trait, noeuds, [c.uci])).eval;
+    }
+    const estMeilleur = avant.meilleur === c.uci;
+    const perte = estMeilleur ? 0 : perteChance(avant.eval, joue[noeuds][i], c.couleur);
+    return { perte, estMeilleur };
+  };
+  const fiche = async (i) => {
+    const { perte, estMeilleur } = await perteDe(i, noeudsComplet);
+    const avant = res[noeudsComplet][i];
+    const apres = await position(i + 1, noeudsComplet);
+    return {
+      demiCoup: i, coup: coups[i], san: coups[i].san, uci: coups[i].uci, couleur: coups[i].couleur,
+      perte, categorie: categoriePour(perte, estMeilleur), precision: precision(perte, estMeilleur),
+      meilleurUci: avant.meilleur, evalAvant: avant.eval, evalApres: apres.eval, evalJoue: joue[noeudsComplet][i],
+      pvAvant: avant.pv || [], pvApres: apres.pv || [],
+    };
+  };
+
+  // Passe 1 : tous les coups, peu de nœuds.
+  const pertesRapides = [];
+  for (let i = 0; i < coups.length; i++) {
+    pertesRapides.push((await perteDe(i, noeudsRapide)).perte);
+    surProgres({ passe: 1, fait: i + 1, total: coups.length });
   }
-  const pertesRapides = pertes(evalRapide);
   const indicesMoments = pertesRapides
     .map((perte, i) => ({ perte, i }))
     .sort((a, b) => b.perte - a.perte)
@@ -141,49 +173,19 @@ export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noe
     .sort((a, b) => a - b);
 
   // Passe 1 bis : les 3 moments clés, approfondis.
-  for (const i of indicesMoments) {
-    for (const j of [i, i + 1]) {
-      verifierAnnulation();
-      if (evalComplet[j] === undefined) {
-        const r = await analyser(j, noeudsComplet);
-        evalComplet[j] = r.eval;
-        meilleurComplet[j] = r.meilleur;
-        pvComplet[j] = r.pv;
-      }
-    }
-  }
-  const moments = indicesMoments.map((i) => {
-    const perte = perteChance(evalComplet[i], evalComplet[i + 1], coups[i].couleur);
-    const estMeilleur = meilleurComplet[i] === coups[i].uci;
-    return {
-      demiCoup: i, coup: coups[i], perte, categorie: categoriePour(perte, estMeilleur), precision: precision(perte, estMeilleur),
-      meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
-      pvAvant: pvComplet[i] || [], pvApres: pvComplet[i + 1] || [],
-    };
-  });
+  const moments = [];
+  for (const i of indicesMoments) moments.push(await fiche(i));
   const tempsMomentsMs = maintenant() - debut;
   surProgres({ passe: 'moments', moments, tempsMs: tempsMomentsMs });
 
   // Passe 2 : revue complète.
-  for (let i = 0; i < positions.length; i++) {
-    verifierAnnulation();
-    if (evalComplet[i] === undefined) {
-      const r = await analyser(i, noeudsComplet);
-      evalComplet[i] = r.eval;
-      meilleurComplet[i] = r.meilleur;
-      pvComplet[i] = r.pv;
-    }
-    surProgres({ passe: 2, fait: i + 1, total: positions.length });
+  const detailCoups = [];
+  for (let i = 0; i < coups.length; i++) {
+    detailCoups.push(await fiche(i));
+    surProgres({ passe: 2, fait: i + 1, total: coups.length });
   }
-  const pertesCompletes = pertes(evalComplet);
-  const detailCoups = coups.map((c, i) => ({
-    demiCoup: i, san: c.san, uci: c.uci, couleur: c.couleur, perte: pertesCompletes[i],
-    categorie: categoriePour(pertesCompletes[i], meilleurComplet[i] === c.uci),
-    precision: precision(pertesCompletes[i], meilleurComplet[i] === c.uci),
-    meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
-    pvAvant: pvComplet[i] || [], pvApres: pvComplet[i + 1] || [],
-  }));
-  return { moments, coups: detailCoups, evaluations: evalComplet, tempsMomentsMs, tempsCompletMs: maintenant() - debut };
+  const evaluations = positions.map((_, i) => res[noeudsComplet][i] && res[noeudsComplet][i].eval);
+  return { moments, coups: detailCoups, evaluations, tempsMomentsMs, tempsCompletMs: maintenant() - debut };
 }
 
 function maintenant() {
