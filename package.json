@@ -1,0 +1,26 @@
+{
+  "name": "africachess",
+  "version": "0.0.1",
+  "private": true,
+  "description": "AfricaChess.com — La Route des Rois, phase 0 (preuve de valeur)",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omgr1407-glitch/AfricaChess.com.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "vendor": "node outils/copier-vendor.mjs",
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.mjs\"",
+    "test:rapide": "node --test \"tests/regles/positions-speciales.test.mjs\" \"tests/determinisme/*.test.mjs\"",
+    "perft:complet": "PERFT_PROFONDEUR=4 node --test tests/regles/perft.test.mjs",
+    "servir": "node outils/serveur.mjs"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "10.0.2"
+  }
+}

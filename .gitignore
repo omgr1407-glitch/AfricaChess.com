@@ -1,0 +1,4 @@
+node_modules/
+outils/contenu/cache/
+outils/harnais/resultats/brut/
+*.log
