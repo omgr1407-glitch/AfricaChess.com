@@ -129,6 +129,8 @@ async function mesurerAdversaires(ref) {
   for (const id of ['fatou', 'brou', 'yao']) {
     const profil = await (await fetch(new URL(`../../data/adversaires/${id}.json`, import.meta.url))).json();
     for (const approche of ['A', 'B']) {
+      // Un coup d'échauffement non mesuré : le démarrage du moteur B n'est pas un temps de coup.
+      if (id === 'fatou') await client.jouer({ ...demandes[0], profil, approche, hasard: new Hasard('echauffement').exporter() });
       const durees = [];
       for (const [k, d] of demandes.entries()) {
         const hasard = new Hasard(`banc-${id}-${approche}-${k}`).exporter();
