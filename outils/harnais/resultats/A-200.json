@@ -1,0 +1,152 @@
+{
+  "nbParties": 600,
+  "a08": {
+    "yaoBrou": 1,
+    "yaoFatou": 1,
+    "brouFatou": 0.5925,
+    "parties": {
+      "yaoBrou": 200,
+      "yaoFatou": 200,
+      "brouFatou": 200
+    },
+    "ok": {
+      "yaoBrou": true,
+      "yaoFatou": true,
+      "brouFatou": true
+    }
+  },
+  "a09": {
+    "brouDameAvant4": 0.995,
+    "yaoLondres": 0.93,
+    "fatouEnPrise": 0.9875,
+    "parties": {
+      "brouBlancs": 200,
+      "yaoBlancs": 200,
+      "fatouParties": 400
+    },
+    "ok": {
+      "brou": true,
+      "yao": true,
+      "fatou": true
+    }
+  },
+  "a11": {
+    "erreursSansCause": 0,
+    "yaoGrossesPertes": 50,
+    "yaoGrossesPertesHorsCause": 0,
+    "exemplesHorsCause": [],
+    "ok": true
+  },
+  "moyEnPrise": {
+    "fatou": 4.475,
+    "brou": 3.31,
+    "yao": 0.055
+  },
+  "causes": {
+    "fatou": {
+      "choix-normal": 12489,
+      "menace-non-vue": 1669,
+      "preference-style": 34,
+      "aucun-coup-sur": 121
+    },
+    "brou": {
+      "choix-normal": 9356,
+      "menace-non-vue": 912,
+      "livre": 427,
+      "aucun-coup-sur": 416,
+      "preference-style": 3453
+    },
+    "yao": {
+      "choix-normal": 6450,
+      "preference-style": 856,
+      "livre": 1526,
+      "aucun-coup-sur": 13,
+      "menace-non-vue": 9
+    }
+  },
+  "erreurs": {
+    "fatou": {
+      "total": 1894,
+      "coups": 14313,
+      "causes": {
+        "menace-non-vue": 791,
+        "horizon": 1103
+      }
+    },
+    "brou": {
+      "total": 1768,
+      "coups": 14564,
+      "causes": {
+        "horizon": 1334,
+        "menace-non-vue": 422,
+        "livre": 12
+      }
+    },
+    "yao": {
+      "total": 410,
+      "coups": 8854,
+      "causes": {
+        "horizon": 409,
+        "menace-non-vue": 1
+      }
+    }
+  },
+  "tempsStats": {
+    "fatou": {
+      "mediane": 5,
+      "p95": 12.9,
+      "max": 116.5
+    },
+    "brou": {
+      "mediane": 5.5,
+      "p95": 23.4,
+      "max": 158
+    },
+    "yao": {
+      "mediane": 10.4,
+      "p95": 44.5,
+      "max": 142.5
+    }
+  },
+  "fins": {
+    "mat": 479,
+    "triple-repetition": 90,
+    "materiel-insuffisant": 22,
+    "pat": 7,
+    "cinquante-coups": 2
+  },
+  "score": {
+    "fatou": {
+      "fatou": 0,
+      "brou": 81.5,
+      "yao": 0
+    },
+    "brou": {
+      "fatou": 118.5,
+      "brou": 0,
+      "yao": 0
+    },
+    "yao": {
+      "fatou": 200,
+      "brou": 200,
+      "yao": 0
+    }
+  },
+  "nb": {
+    "fatou": {
+      "fatou": 0,
+      "brou": 200,
+      "yao": 200
+    },
+    "brou": {
+      "fatou": 200,
+      "brou": 0,
+      "yao": 200
+    },
+    "yao": {
+      "fatou": 200,
+      "brou": 200,
+      "yao": 0
+    }
+  }
+}
