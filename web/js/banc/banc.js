@@ -463,5 +463,6 @@ $('#sf17').addEventListener('click', testSf17);
 $('#copier').addEventListener('click', copier);
 construireEchiquier();
 resultats.appareil = appareil();
-afficherRapport();
-etat('Prêt. Branchez le téléphone si possible, fermez les autres applications, puis lancez le banc.');
+// Pas de rapport ni de bouton « Copier » avant une mesure : un rapport vide pourrait être envoyé par erreur.
+$('#rapport').textContent = 'Aucune mesure pour l\'instant : appuyez sur « Lancer le banc d\'essai » (quelques minutes ; gardez l\'écran allumé).';
+etat('Prêt. Branchez le téléphone si possible, fermez les autres applications, puis appuyez sur « Lancer le banc d\'essai ».');
