@@ -1,0 +1,226 @@
+// Couche « règles » : façade unique sur chess.js.
+// Les autres couches (adversaires, interface, pédagogie, stockage) ne parlent
+// jamais directement à chess.js : elles passent par ce module.
+//
+// Conventions :
+// - les coups sont en notation anglaise (SAN) dans les données ;
+// - la notation française (R, D, T, F, C) ne sert qu'à l'affichage (voir notation.js) ;
+// - les nulles (répétition, 50 coups) sont déclarées automatiquement, sans
+//   réclamation du joueur (décision consignée dans docs/decisions.md).
+
+import { Chess } from '../../vendor/chess.js';
+
+export const POSITION_INITIALE = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+export const RAISONS_FIN = Object.freeze({
+  MAT: 'mat',
+  PAT: 'pat',
+  MATERIEL: 'materiel-insuffisant',
+  CINQUANTE: 'cinquante-coups',
+  REPETITION: 'triple-repetition',
+  ABANDON: 'abandon',
+  NULLE_ACCEPTEE: 'nulle-acceptee',
+});
+
+/** Convertit un coup chess.js détaillé en objet simple et sérialisable. */
+function coupSimple(m) {
+  return {
+    san: m.san,
+    uci: m.from + m.to + (m.promotion || ''),
+    de: m.from,
+    vers: m.to,
+    piece: m.piece,
+    couleur: m.color,
+    prise: m.captured || null,
+    promotion: m.promotion || null,
+    enPassant: m.isEnPassant(),
+    roque: m.isKingsideCastle() ? 'petit' : m.isQueensideCastle() ? 'grand' : null,
+  };
+}
+
+/**
+ * Une partie : position courante + historique.
+ * Toutes les méthodes renvoient des données simples (pas d'objet chess.js).
+ */
+export class Partie {
+  /**
+   * @param {object} [options]
+   * @param {string} [options.fen] position de départ (par défaut : position initiale)
+   * @param {string[]} [options.coups] coups SAN à rejouer depuis cette position
+   */
+  constructor({ fen = POSITION_INITIALE, coups = [] } = {}) {
+    this._fenDepart = fen;
+    this._jeu = new Chess(fen);
+    this._finForcee = null; // abandon ou nulle acceptée
+    this._cacheFin = null; // état de fin calculé pour la position courante
+    for (const san of coups) this.jouer(san);
+  }
+
+  get fenDepart() { return this._fenDepart; }
+  fen() { return this._jeu.fen(); }
+  trait() { return this._jeu.turn(); } // 'w' ou 'b'
+  enEchec() { return this._jeu.inCheck(); }
+  numeroCoup() { return this._jeu.moveNumber(); }
+
+  /** Pièce sur une case, ou null. Exemple : { type: 'n', couleur: 'w' } */
+  piece(caseNom) {
+    const p = this._jeu.get(caseNom);
+    return p ? { type: p.type, couleur: p.color } : null;
+  }
+
+  /** Plateau 8×8 (rangée 8 en premier), chaque case : { type, couleur } ou null. */
+  plateau() {
+    return this._jeu.board().map((rangee) =>
+      rangee.map((p) => (p ? { type: p.type, couleur: p.color } : null)));
+  }
+
+  /** Coups légaux (objets simples). Option : limiter à une case de départ. */
+  coupsLegaux(caseDepart) {
+    if (this.estTerminee()) return [];
+    const opts = { verbose: true };
+    if (caseDepart) opts.square = caseDepart;
+    return this._jeu.moves(opts).map(coupSimple);
+  }
+
+  /** Coups légaux en SAN uniquement (plus rapide). */
+  sanLegaux() {
+    if (this.estTerminee()) return [];
+    return this._jeu.moves();
+  }
+
+  /**
+   * Joue un coup. Accepte du SAN ('Nf3'), de l'UCI ('g1f3', 'e7e8q')
+   * ou un objet { de, vers, promotion }.
+   * @returns l'objet coup joué
+   * @throws Error si le coup est illégal ou si la partie est terminée
+   */
+  jouer(coup) {
+    if (this.estTerminee()) throw new Error('Partie terminée : aucun coup possible.');
+    let arg = coup;
+    if (typeof coup === 'object' && coup !== null) {
+      arg = { from: coup.de, to: coup.vers };
+      if (coup.promotion) arg.promotion = coup.promotion;
+    } else if (typeof coup === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(coup)) {
+      arg = { from: coup.slice(0, 2), to: coup.slice(2, 4) };
+      if (coup.length === 5) arg.promotion = coup[4];
+    }
+    let m;
+    try {
+      m = this._jeu.move(arg);
+      this._cacheFin = null;
+    } catch {
+      throw new Error(`Coup illégal : ${typeof coup === 'string' ? coup : JSON.stringify(coup)}`);
+    }
+    return coupSimple(m);
+  }
+
+  /** Annule le dernier demi-coup (usage interne : recherche, tests). Pas offert au joueur. */
+  annulerInterne() {
+    this._finForcee = null;
+    this._cacheFin = null;
+    const m = this._jeu.undo();
+    return m ? coupSimple(m) : null;
+  }
+
+  /** Historique des coups en SAN. */
+  historique() { return this._jeu.history(); }
+
+  /** Historique détaillé. */
+  historiqueDetaille() { return this._jeu.history({ verbose: true }).map(coupSimple); }
+
+  /** Termine la partie par abandon ou nulle acceptée. */
+  terminer(raison, resultat) {
+    if (![RAISONS_FIN.ABANDON, RAISONS_FIN.NULLE_ACCEPTEE].includes(raison)) {
+      throw new Error(`Raison de fin forcée inconnue : ${raison}`);
+    }
+    this._finForcee = { raison, resultat };
+  }
+
+  /**
+   * État de fin de partie.
+   * @returns {{ terminee: boolean, raison: string|null, resultat: '1-0'|'0-1'|'1/2-1/2'|'*' }}
+   */
+  etatFin() {
+    if (this._finForcee) return { terminee: true, ...this._finForcee };
+    if (this._cacheFin) return this._cacheFin;
+    const j = this._jeu;
+    let fin;
+    if (j.moves().length === 0) {
+      fin = j.inCheck()
+        ? { terminee: true, raison: RAISONS_FIN.MAT, resultat: j.turn() === 'w' ? '0-1' : '1-0' }
+        : { terminee: true, raison: RAISONS_FIN.PAT, resultat: '1/2-1/2' };
+    } else if (j.isInsufficientMaterial()) fin = { terminee: true, raison: RAISONS_FIN.MATERIEL, resultat: '1/2-1/2' };
+    else if (j.isDrawByFiftyMoves()) fin = { terminee: true, raison: RAISONS_FIN.CINQUANTE, resultat: '1/2-1/2' };
+    else if (j.isThreefoldRepetition()) fin = { terminee: true, raison: RAISONS_FIN.REPETITION, resultat: '1/2-1/2' };
+    else fin = { terminee: false, raison: null, resultat: '*' };
+    this._cacheFin = Object.freeze(fin);
+    return this._cacheFin;
+  }
+
+  estTerminee() { return this.etatFin().terminee; }
+
+  /** Case du roi d'une couleur. */
+  caseRoi(couleur) {
+    const p = this._jeu.findPiece({ type: 'k', color: couleur });
+    return p && p.length ? p[0] : null;
+  }
+
+  /** Cases d'où une couleur attaque une case donnée. */
+  attaquants(caseNom, couleur) { return this._jeu.attackers(caseNom, couleur); }
+
+  /** PGN avec en-têtes optionnels. */
+  pgn(entetes = {}) {
+    const copie = new Chess(this._fenDepart);
+    if (this._fenDepart !== POSITION_INITIALE) {
+      copie.setHeader('SetUp', '1');
+      copie.setHeader('FEN', this._fenDepart);
+    }
+    for (const [cle, val] of Object.entries(entetes)) copie.setHeader(cle, String(val));
+    copie.setHeader('Result', this.etatFin().resultat);
+    for (const san of this.historique()) copie.move(san);
+    return copie.pgn();
+  }
+
+  /** État sérialisable minimal (pour la sauvegarde). */
+  exporter() {
+    return { fenDepart: this._fenDepart, coups: this.historique(), finForcee: this._finForcee };
+  }
+
+  /** Reconstruit une partie depuis exporter(). */
+  static importer(etat) {
+    const p = new Partie({ fen: etat.fenDepart, coups: etat.coups });
+    if (etat.finForcee) p._finForcee = { ...etat.finForcee };
+    return p;
+  }
+
+  /** Copie indépendante. */
+  cloner() { return Partie.importer(this.exporter()); }
+}
+
+/** Vérifie qu'une FEN est valide. @returns {{ ok: boolean, erreur?: string }} */
+export function verifierFen(fen) {
+  try {
+    new Chess(fen);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, erreur: e.message };
+  }
+}
+
+/** Nombre de positions feuilles à une profondeur donnée (perft), via chess.js. */
+export function perft(fen, profondeur) {
+  const jeu = new Chess(fen);
+  const rec = (d) => {
+    if (d === 0) return 1;
+    const coups = jeu.moves({ verbose: true });
+    if (d === 1) return coups.length;
+    let n = 0;
+    for (const m of coups) {
+      jeu.move(m);
+      n += rec(d - 1);
+      jeu.undo();
+    }
+    return n;
+  };
+  return rec(profondeur);
+}
