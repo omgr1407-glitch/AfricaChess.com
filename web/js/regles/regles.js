@@ -35,6 +35,8 @@ function coupSimple(m) {
     promotion: m.promotion || null,
     enPassant: m.isEnPassant(),
     roque: m.isKingsideCastle() ? 'petit' : m.isQueensideCastle() ? 'grand' : null,
+    fenAvant: m.before,
+    fenApres: m.after,
   };
 }
 
@@ -53,6 +55,9 @@ export class Partie {
     this._jeu = new Chess(fen);
     this._finForcee = null; // abandon ou nulle acceptée
     this._cacheFin = null; // état de fin calculé pour la position courante
+    // Historique tenu ici : history() de chess.js rejoue toute la partie à chaque appel
+    // (environ 3 ms pour 80 demi-coups sur ordinateur, 4 fois plus sur le téléphone).
+    this._coups = [];
     for (const san of coups) this.jouer(san);
   }
 
@@ -111,7 +116,9 @@ export class Partie {
     } catch {
       throw new Error(`Coup illégal : ${typeof coup === 'string' ? coup : JSON.stringify(coup)}`);
     }
-    return coupSimple(m);
+    const simple = coupSimple(m);
+    this._coups.push(simple);
+    return simple;
   }
 
   /** Annule le dernier demi-coup (usage interne : recherche, tests). Pas offert au joueur. */
@@ -119,14 +126,18 @@ export class Partie {
     this._finForcee = null;
     this._cacheFin = null;
     const m = this._jeu.undo();
+    if (m) this._coups.pop();
     return m ? coupSimple(m) : null;
   }
 
   /** Historique des coups en SAN. */
-  historique() { return this._jeu.history(); }
+  historique() { return this._coups.map((c) => c.san); }
 
   /** Historique détaillé. */
-  historiqueDetaille() { return this._jeu.history({ verbose: true }).map(coupSimple); }
+  historiqueDetaille() { return this._coups.map((c) => ({ ...c })); }
+
+  /** Nombre de demi-coups joués. */
+  nombreDemiCoups() { return this._coups.length; }
 
   /** Termine la partie par abandon ou nulle acceptée. */
   terminer(raison, resultat) {
@@ -189,6 +200,21 @@ export class Partie {
   /** Reconstruit une partie depuis exporter(). */
   static importer(etat) {
     const p = new Partie({ fen: etat.fenDepart, coups: etat.coups });
+    if (etat.finForcee) p._finForcee = { ...etat.finForcee };
+    return p;
+  }
+
+  /**
+   * Comme importer(), mais rejoue la partie par morceaux en rendant la main au navigateur
+   * entre deux morceaux : aucune longue tâche (> 50 ms) sur le fil principal à la reprise.
+   */
+  static async importerProgressif(etat, { parMorceau = 8 } = {}) {
+    const p = new Partie({ fen: etat.fenDepart });
+    const coups = etat.coups || [];
+    for (let i = 0; i < coups.length; i++) {
+      p.jouer(coups[i]);
+      if ((i + 1) % parMorceau === 0) await new Promise((r) => setTimeout(r, 0));
+    }
     if (etat.finForcee) p._finForcee = { ...etat.finForcee };
     return p;
   }
