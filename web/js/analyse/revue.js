@@ -1,0 +1,146 @@
+// Revue rapide d'une partie (F-07) : évaluation de chaque position,
+// 3 moments clés (plus grosses pertes), puis catégorie de chaque coup.
+// Analyse limitée par nœuds, en arrière-plan (Web Worker), interruptible.
+//
+// Seuils des catégories : provisoires (docs/decisions.md), à aligner sur la
+// logique du prototype « Coach d'échecs » à l'étape 5.
+import { Partie } from '../regles/regles.js';
+import { PRIORITE, scoreEnPions } from './moteur.js';
+
+export const CATEGORIES = [
+  { id: 'meilleur', nom: 'Meilleur coup', symbole: '★', perteMax: 0.15 },
+  { id: 'bon', nom: 'Bon coup', symbole: '✓', perteMax: 0.5 },
+  { id: 'imprecision', nom: 'Imprécision', symbole: '?!', perteMax: 1.0 },
+  { id: 'erreur', nom: 'Erreur', symbole: '?', perteMax: 2.5 },
+  { id: 'gaffe', nom: 'Gaffe', symbole: '??', perteMax: Infinity },
+];
+
+const PLAFOND = 10; // évaluations bornées à ±10 pions pour mesurer les pertes
+
+export function categoriePour(perte, estMeilleur) {
+  if (estMeilleur) return CATEGORIES[0];
+  return CATEGORIES.find((c) => perte <= c.perteMax);
+}
+
+const borner = (v) => Math.max(-PLAFOND, Math.min(PLAFOND, v));
+
+/** Positions successives d'une partie : [{ fen, trait, terminale, evalFixe }] et coups UCI. */
+export function positionsDe({ fenDepart, coups }) {
+  const p = new Partie({ fen: fenDepart });
+  const positions = [];
+  const detail = [];
+  const noter = () => {
+    const fin = p.etatFin();
+    let evalFixe = null;
+    if (fin.terminee && fin.raison === 'mat') evalFixe = fin.resultat === '1-0' ? 100 : -100;
+    else if (fin.terminee) evalFixe = 0;
+    positions.push({ fen: p.fen(), trait: p.trait(), evalFixe });
+  };
+  noter();
+  for (const san of coups) {
+    detail.push(p.jouer(san));
+    noter();
+  }
+  return { positions, coups: detail };
+}
+
+/**
+ * Analyse une partie.
+ * @param {import('./moteur.js').MoteurUCI} moteur
+ * @param {{ fenDepart: string, coups: string[] }} partie coups en SAN
+ * @param {object} [options]
+ * @param {number} [options.noeudsRapide=30000] nœuds par position, première passe
+ * @param {number} [options.noeudsComplet=150000] nœuds par position, passe complète
+ * @param {(etape: object) => void} [options.surProgres]
+ * @param {{ annule: boolean }} [options.jeton] mettre annule à true pour arrêter
+ */
+export async function analyserPartie(moteur, partie, { noeudsRapide = 30000, noeudsComplet = 150000, surProgres = () => {}, jeton = { annule: false } } = {}) {
+  const debut = maintenant();
+  const { positions, coups } = positionsDe(partie);
+  const evalRapide = new Array(positions.length);
+  const evalComplet = new Array(positions.length);
+  const meilleurComplet = new Array(positions.length);
+  const enCours = new Set();
+
+  const analyser = async (i, noeuds) => {
+    const pos = positions[i];
+    if (pos.evalFixe !== null) return { eval: pos.evalFixe, meilleur: null };
+    const tache = moteur.analyser({ fen: pos.fen, noeuds, priorite: PRIORITE.REVUE });
+    enCours.add(tache);
+    try {
+      const r = await tache.promesse;
+      return { eval: scoreEnPions(r.lignes[0].score, pos.trait), meilleur: r.meilleur };
+    } finally {
+      enCours.delete(tache);
+    }
+  };
+  const verifierAnnulation = () => {
+    if (jeton.annule) {
+      for (const t of enCours) t.annuler();
+      throw new Error('Revue annulée');
+    }
+  };
+  const pertes = (evals) => coups.map((c, i) => {
+    const signe = c.couleur === 'w' ? 1 : -1;
+    return Math.max(0, signe * (borner(evals[i]) - borner(evals[i + 1])));
+  });
+
+  // Passe 1 : toutes les positions, peu de nœuds.
+  for (let i = 0; i < positions.length; i++) {
+    verifierAnnulation();
+    evalRapide[i] = (await analyser(i, noeudsRapide)).eval;
+    surProgres({ passe: 1, fait: i + 1, total: positions.length });
+  }
+  const pertesRapides = pertes(evalRapide);
+  const indicesMoments = pertesRapides
+    .map((perte, i) => ({ perte, i }))
+    .sort((a, b) => b.perte - a.perte)
+    .slice(0, 3)
+    .map((m) => m.i)
+    .sort((a, b) => a - b);
+
+  // Passe 1 bis : les 3 moments clés, approfondis.
+  for (const i of indicesMoments) {
+    for (const j of [i, i + 1]) {
+      verifierAnnulation();
+      if (evalComplet[j] === undefined) {
+        const r = await analyser(j, noeudsComplet);
+        evalComplet[j] = r.eval;
+        meilleurComplet[j] = r.meilleur;
+      }
+    }
+  }
+  const moments = indicesMoments.map((i) => {
+    const signe = coups[i].couleur === 'w' ? 1 : -1;
+    const perte = Math.max(0, signe * (borner(evalComplet[i]) - borner(evalComplet[i + 1])));
+    const estMeilleur = meilleurComplet[i] === coups[i].uci;
+    return {
+      demiCoup: i, coup: coups[i], perte, categorie: categoriePour(perte, estMeilleur),
+      meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
+    };
+  });
+  const tempsMomentsMs = maintenant() - debut;
+  surProgres({ passe: 'moments', moments, tempsMs: tempsMomentsMs });
+
+  // Passe 2 : revue complète.
+  for (let i = 0; i < positions.length; i++) {
+    verifierAnnulation();
+    if (evalComplet[i] === undefined) {
+      const r = await analyser(i, noeudsComplet);
+      evalComplet[i] = r.eval;
+      meilleurComplet[i] = r.meilleur;
+    }
+    surProgres({ passe: 2, fait: i + 1, total: positions.length });
+  }
+  const pertesCompletes = pertes(evalComplet);
+  const detailCoups = coups.map((c, i) => ({
+    demiCoup: i, san: c.san, uci: c.uci, couleur: c.couleur, perte: pertesCompletes[i],
+    categorie: categoriePour(pertesCompletes[i], meilleurComplet[i] === c.uci),
+    meilleurUci: meilleurComplet[i], evalAvant: evalComplet[i], evalApres: evalComplet[i + 1],
+  }));
+  return { moments, coups: detailCoups, evaluations: evalComplet, tempsMomentsMs, tempsCompletMs: maintenant() - debut };
+}
+
+function maintenant() {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
