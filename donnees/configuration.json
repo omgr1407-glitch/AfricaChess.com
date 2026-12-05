@@ -1,0 +1,7 @@
+{
+  "commentaire": "Réglages du jeu de la phase 0. L'approche par adversaire sera choisie à la fin de la phase 0 (contrat 2.6) ; d'ici là, A par défaut. En mode développeur (adresse avec ?dev), l'approche se choisit à l'écran.",
+  "adversaires": ["fatou", "brou", "yao"],
+  "approche_par_defaut": { "fatou": "A", "brou": "A", "yao": "A" },
+  "revue": { "noeuds_rapide": 30000, "noeuds_complet": 150000 },
+  "nulle": { "noeuds": 50000 }
+}

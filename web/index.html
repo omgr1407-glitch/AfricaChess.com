@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c4521b">
+<title>AfricaChess — écran de test</title>
+<link rel="stylesheet" href="css/jeu.css">
+</head>
+<body>
+<p id="chargement" class="etat-global" role="status">Chargement…</p>
+
+<!-- Accueil de test (contrat 2.2) : choisir un adversaire, une couleur, jouer, revoir. -->
+<section id="ecran-accueil" class="ecran" hidden>
+  <header class="entete">
+    <h1>AfricaChess</h1>
+    <p class="sous-titre">Écran de test — phase 0</p>
+  </header>
+  <h2 id="titre-adversaires">Choisis ton adversaire</h2>
+  <div id="adversaires" class="liste-adversaires" role="radiogroup" aria-labelledby="titre-adversaires"></div>
+  <h2 id="titre-couleur">Ta couleur</h2>
+  <div class="choix" role="radiogroup" aria-labelledby="titre-couleur">
+    <button type="button" class="option" data-couleur="w" role="radio">Blancs</button>
+    <button type="button" class="option" data-couleur="b" role="radio">Noirs</button>
+    <button type="button" class="option" data-couleur="hasard" role="radio">Au hasard</button>
+  </div>
+  <div id="bloc-approche" hidden>
+    <h2 id="titre-approche">Approche (mode développeur)</h2>
+    <div class="choix" role="radiogroup" aria-labelledby="titre-approche">
+      <button type="button" class="option" data-approche="A" role="radio">A : moteur maison</button>
+      <button type="button" class="option" data-approche="B" role="radio">B : Stockfish filtré</button>
+    </div>
+  </div>
+  <button type="button" id="jouer" class="principal large">Jouer</button>
+  <div class="actions-secondaires">
+    <button type="button" id="copier-journal">Copier le journal</button>
+    <a class="bouton" href="banc.html">Banc d'essai</a>
+  </div>
+  <p id="message-accueil" class="message" role="status"></p>
+</section>
+
+<!-- Présentation de l'adversaire : au plus 4 bulles (F-06). -->
+<section id="ecran-presentation" class="ecran" hidden>
+  <div class="personnage">
+    <span class="initiales grand" id="pres-initiales"></span>
+    <div>
+      <h2 id="pres-nom"></h2>
+      <p id="pres-description" class="doux"></p>
+    </div>
+  </div>
+  <p id="pres-bulle" class="bulle grande" aria-live="polite"></p>
+  <p id="pres-conseil" class="conseil" hidden></p>
+  <div class="actions">
+    <button type="button" id="pres-suivant" class="principal">Suivant</button>
+    <button type="button" id="pres-passer">Passer</button>
+  </div>
+</section>
+
+<!-- Partie. -->
+<section id="ecran-partie" class="ecran" hidden>
+  <div class="bandeau-adversaire">
+    <span class="initiales" id="partie-initiales"></span>
+    <div class="qui">
+      <strong id="partie-nom"></strong>
+      <span id="partie-etat" class="doux" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <p id="replique" class="bulle" hidden aria-live="polite"></p>
+  <div id="echiquier-partie"></div>
+  <div id="fin-partie" class="fin" hidden>
+    <p id="fin-texte" role="status"></p>
+    <div class="actions">
+      <button type="button" id="revoir" class="principal">Revoir la partie</button>
+      <button type="button" id="nouvelle">Nouvelle partie</button>
+    </div>
+  </div>
+  <ol id="coups" class="coups" aria-label="Coups joués"></ol>
+  <div class="actions" id="actions-partie">
+    <button type="button" id="retourner" aria-label="Retourner l'échiquier">Retourner</button>
+    <button type="button" id="nulle">Proposer nulle</button>
+    <button type="button" id="abandon">Abandonner</button>
+  </div>
+</section>
+
+<!-- Revue rapide (F-07). -->
+<section id="ecran-revue" class="ecran" hidden>
+  <header class="entete-revue">
+    <button type="button" id="revue-retour" aria-label="Retour à l'accueil">← Accueil</button>
+    <h2>Revue de la partie</h2>
+  </header>
+  <p id="revue-etat" class="doux" role="status" aria-live="polite"></p>
+  <div id="echiquier-revue"></div>
+  <div id="revue-commentaire" class="commentaire" aria-live="polite"></div>
+  <h3>Moments clés</h3>
+  <div id="revue-moments" class="moments"></div>
+  <h3 id="revue-titre-coups" hidden>Tous les coups</h3>
+  <ol id="revue-coups" class="coups coups-revue"></ol>
+  <div class="actions">
+    <button type="button" id="revue-arreter">Arrêter l'analyse</button>
+  </div>
+</section>
+
+<!-- Choix de la pièce de promotion (F-02). -->
+<dialog id="promotion" aria-labelledby="titre-promotion">
+  <p id="titre-promotion">Promotion : choisis la pièce</p>
+  <div class="choix-promotion">
+    <button type="button" data-piece="q" aria-label="Dame"></button>
+    <button type="button" data-piece="r" aria-label="Tour"></button>
+    <button type="button" data-piece="b" aria-label="Fou"></button>
+    <button type="button" data-piece="n" aria-label="Cavalier"></button>
+  </div>
+</dialog>
+
+<!-- Confirmation (abandon). -->
+<dialog id="confirmation">
+  <p id="confirmation-texte"></p>
+  <div class="actions">
+    <button type="button" id="confirmation-oui" class="principal">Oui</button>
+    <button type="button" id="confirmation-non">Non</button>
+  </div>
+</dialog>
+
+<script type="module" src="js/interface/app.js"></script>
+</body>
+</html>

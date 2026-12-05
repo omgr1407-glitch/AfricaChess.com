@@ -1,0 +1,156 @@
+/* Écran de test de la phase 0. Pensé pour un écran de 360 px (A-07) :
+   échiquier pleine largeur, zones tactiles de 44 px au moins, catégories
+   signalées par un symbole ET une couleur. Pas d'ombre animée ni de flou. */
+:root {
+  color-scheme: light dark;
+  --fond: light-dark(#f7f3ea, #15120d);
+  --surface: light-dark(#fffdf8, #211c15);
+  --encre: light-dark(#1d1a14, #f1ebdf);
+  --doux: light-dark(#6a6253, #b3aa98);
+  --trait: light-dark(#d9cfbd, #3a3227);
+  --accent: #c4521b;
+  --claire: #eedcb5;
+  --foncee: #a97848;
+  --dernier-claire: #f3e27a;
+  --dernier-foncee: #cdb144;
+  --selection: #2f7bd8;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fond); color: var(--encre);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+[hidden] { display: none !important; }
+.ecran { max-width: 520px; margin: 0 auto; padding: 12px 12px 24px; }
+.etat-global { text-align: center; color: var(--doux); padding: 40px 16px; }
+h1 { font-size: 30px; line-height: 1.1; margin: 8px 0 0; }
+h2 { font-size: 19px; margin: 20px 0 8px; }
+h3 { font-size: 17px; margin: 18px 0 6px; }
+.sous-titre, .doux { color: var(--doux); margin: 2px 0; }
+.message { color: var(--doux); min-height: 1.5em; }
+
+/* ——— Boutons ——— */
+button, .bouton {
+  min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 600;
+  border: 2px solid var(--trait); border-radius: 10px; background: var(--surface); color: var(--encre);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.large { width: 100%; margin-top: 22px; font-size: 18px; min-height: 52px; }
+button:disabled { opacity: .45; }
+button:focus-visible, .bouton:focus-visible { outline: 3px solid var(--selection); outline-offset: 2px; }
+.actions, .actions-secondaires { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.actions > *, .actions-secondaires > * { flex: 1 1 auto; }
+
+/* ——— Accueil ——— */
+.liste-adversaires { display: grid; gap: 8px; }
+.adversaire {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  text-align: left; padding: 10px 12px; min-height: 64px; font-weight: 400;
+}
+.adversaire strong { display: block; font-size: 17px; }
+.adversaire .niveau { font-size: 14px; color: var(--doux); white-space: nowrap; }
+.choix { display: flex; gap: 8px; flex-wrap: wrap; }
+.choix .option { flex: 1 1 0; }
+.option[aria-checked="true"], .adversaire[aria-checked="true"] { border-color: var(--accent); background: light-dark(#fbe9df, #3a2214); }
+
+/* ——— Personnage ——— */
+.initiales {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  color: #fff; font-weight: 800; font-size: 18px; flex: none;
+}
+.initiales.grand { width: 72px; height: 72px; font-size: 28px; }
+.personnage { display: flex; gap: 14px; align-items: center; margin-top: 16px; }
+.personnage h2 { margin: 0; }
+.bulle {
+  background: var(--surface); border: 2px solid var(--trait); border-radius: 14px; padding: 10px 14px; margin: 10px 0;
+  position: relative;
+}
+.bulle.grande { font-size: 19px; padding: 16px 18px; margin: 22px 0; min-height: 5em; }
+.conseil { border-left: 4px solid var(--accent); padding: 6px 12px; background: var(--surface); }
+
+/* ——— Partie ——— */
+.bandeau-adversaire { display: flex; gap: 10px; align-items: center; min-height: 48px; }
+.bandeau-adversaire .qui { display: flex; flex-direction: column; line-height: 1.25; }
+#replique { margin: 6px 0; }
+
+.echiquier {
+  position: relative; display: grid; grid-template-columns: repeat(8, 1fr);
+  width: 100%; aspect-ratio: 1; margin: 8px 0; border-radius: 4px; overflow: hidden;
+  container-type: inline-size; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+/* Sur un écran de 360 px, l'échiquier prend toute la largeur (cases de 45 px). */
+@media (max-width: 420px) {
+  .echiquier { width: calc(100% + 24px); margin-left: -12px; margin-right: -12px; border-radius: 0; }
+}
+.case {
+  position: relative; border: 0; border-radius: 0; padding: 0; min-height: 0; min-width: 0;
+  display: grid; place-items: center; aspect-ratio: 1; background: var(--claire);
+}
+.case.foncee { background: var(--foncee); }
+.case.claire { background: var(--claire); }
+.case.dernier.claire { background: var(--dernier-claire); }
+.case.dernier.foncee { background: var(--dernier-foncee); }
+.case.selection { box-shadow: inset 0 0 0 4px var(--selection); }
+.case.echec { background: radial-gradient(circle, #ff4a3a 0, #e53020aa 45%, transparent 75%), var(--foncee); }
+.case.cible::after {
+  content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(30, 20, 10, .3);
+}
+.case.cible-prise::after {
+  content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 5px solid rgba(30, 20, 10, .3);
+}
+.coord { position: absolute; font-size: 2.6cqw; font-weight: 800; pointer-events: none; line-height: 1; }
+.coord.rangee { top: 3%; left: 5%; }
+.coord.colonne { bottom: 3%; right: 6%; }
+.case.claire .coord { color: var(--foncee); }
+.case.foncee .coord { color: var(--claire); }
+.piece {
+  width: 100%; height: 100%; display: grid; place-items: center; pointer-events: none;
+  font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "DejaVu Sans", serif; font-size: 10.6cqw; line-height: 1;
+  will-change: transform;
+}
+/* Pièces de l'échiquier et boutons de promotion (.glyphe). */
+.piece.blanche, .glyphe.blanche { color: #fffdf8; -webkit-text-stroke: .035em #2a2118; paint-order: stroke fill; text-shadow: 0 .03em .04em rgba(0, 0, 0, .35); }
+.piece.noire, .glyphe.noire { color: #1f1914; text-shadow: 0 .02em 0 rgba(255, 255, 255, .25); }
+.fleches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.coups {
+  list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 2px 10px;
+  font-variant-numeric: tabular-nums; color: var(--doux);
+}
+.coups li { white-space: nowrap; }
+.coups li b { color: var(--encre); font-weight: 600; }
+.fin { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 4px 12px; margin: 8px 0; }
+.fin p { font-weight: 700; font-size: 18px; }
+
+/* ——— Revue ——— */
+.entete-revue { display: flex; align-items: center; gap: 10px; }
+.entete-revue h2 { margin: 0; }
+.commentaire { background: var(--surface); border: 2px solid var(--trait); border-radius: 12px; padding: 10px 14px; min-height: 4em; }
+.commentaire p { margin: 4px 0; }
+.moments { display: grid; gap: 8px; }
+.moment { justify-content: flex-start; text-align: left; font-weight: 400; width: 100%; }
+.moment[aria-pressed="true"], .coups-revue button[aria-pressed="true"] { border-color: var(--selection); }
+.coups-revue { gap: 6px; }
+.coups-revue button { min-height: 44px; padding: 0 10px; font-weight: 500; }
+.symbole {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px;
+  color: #fff; font-weight: 800; font-size: 14px; line-height: 1;
+}
+/* Couleurs des catégories (reprises du prototype) — toujours avec leur symbole. */
+.cat-meilleur { background: #2f9e6e; }
+.cat-excellent { background: #5c9e4a; }
+.cat-bon { background: #7d8f48; }
+.cat-imprecision { background: #b88a00; }
+.cat-erreur { background: #d4711a; }
+.cat-gaffe { background: #c8321f; }
+
+dialog { border: 2px solid var(--trait); border-radius: 14px; background: var(--surface); color: var(--encre); padding: 16px; max-width: 92vw; }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.choix-promotion { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; }
+.choix-promotion button { height: 64px; font-size: 42px; padding: 0; font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "DejaVu Sans", serif; }
+
+@media (prefers-reduced-motion: reduce) { .piece { transition: none !important; } }
