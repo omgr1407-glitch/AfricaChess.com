@@ -132,3 +132,18 @@ test('répliques : au plus une tous les 5 coups', async () => {
   assert.equal(vues.length, 1);
   assert.equal(vues[0].type, 'echec_subi');
 });
+
+test('journal en texte : PGN, temps et cause de chaque coup de l\'adversaire', async () => {
+  const { journalEnTexte } = await import('../../web/js/interface/journal.js');
+  const stockage = stockageMemoire();
+  const c = ControleurPartie.nouvelle({ profil: profils.brou, approche: 'A', couleurJoueur: 'b', graine: 'journal', client: clientLocal(), stockage, ...options });
+  await c.tourAdversaire();
+  c.jouerJoueur('e5');
+  await c.tourAdversaire();
+  c.abandonner();
+  const texte = journalEnTexte(stockage.lire(CLE_JOURNAL), profils);
+  assert.match(texte, /M\. Brou, approche A — joueur avec les Noirs — 1-0 \(abandon\)/);
+  assert.match(texte, /1\. e4 \| M\. Brou \| \d+ ms \(attente \d+ ms\) \| livre/);
+  assert.match(texte, /1\.\.\. e5 \| joueur \| [\d.]+ s \|/);
+  assert.match(texte, /\[Result "1-0"\]/);
+});
