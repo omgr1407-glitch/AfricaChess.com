@@ -1,0 +1,42 @@
+/* Banc d'essai : page sobre et lisible sur un écran de 360 px.
+   Aucune ombre animée ni flou (contrat 2.0). */
+:root {
+  color-scheme: light dark;
+  --fond: light-dark(#f7f3ea, #15120d);
+  --encre: light-dark(#1d1a14, #f1ebdf);
+  --doux: light-dark(#6a6253, #b3aa98);
+  --accent: #c4521b;
+  --claire: #eedcb5;
+  --sombre: #9a6b3f;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.bande { padding: 16px max(4vw, 14px); max-width: 760px; margin: 0 auto; }
+h1 { font-size: 30px; line-height: 1.1; margin: 8px 0; }
+h2 { font-size: 20px; margin: 24px 0 8px; }
+header p, #etat { color: var(--doux); margin: 4px 0 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+button {
+  min-height: 48px; padding: 0 18px; font: inherit; font-weight: 600;
+  border: 2px solid var(--encre); border-radius: 10px; background: transparent; color: var(--encre);
+}
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .45; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#echiquier {
+  display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 420px); aspect-ratio: 1;
+  margin: 8px 0 12px; border-radius: 4px; overflow: hidden; touch-action: manipulation;
+}
+.case { display: grid; place-items: center; font-size: min(9vw, 40px); line-height: 1; user-select: none; position: relative; }
+.case.claire { background: var(--claire); }
+.case.sombre { background: var(--sombre); }
+.case[data-c="w"] { color: #fff; -webkit-text-stroke: 1px #222; }
+.case[data-c="b"] { color: #111; }
+.case.choisie { background: #e9b949; }
+#etapes { padding-left: 22px; color: var(--doux); font-size: 15px; }
+#rapport {
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.45;
+  background: light-dark(#fff, #221d16); padding: 12px; border-radius: 8px; user-select: all;
+}
+details { margin: 12px 0; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }

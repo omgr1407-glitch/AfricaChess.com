@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfricaChess.com — banc d'essai</title>
+<link rel="stylesheet" href="css/banc.css">
+</head>
+<body>
+<header class="bande">
+  <h1>Banc d'essai</h1>
+  <p>Mesure la vitesse du moteur et la fluidité sur ce téléphone. Durée : environ 3 minutes. Gardez l'écran allumé et la page ouverte.</p>
+</header>
+<main class="bande">
+  <div class="actions">
+    <button id="lancer" class="principal">Lancer le banc d'essai</button>
+    <button id="copier" disabled>Copier les résultats</button>
+  </div>
+  <p id="etat" role="status" aria-live="polite">Chargement…</p>
+  <div id="echiquier" aria-label="Échiquier de test"></div>
+  <ol id="etapes"></ol>
+  <details>
+    <summary>Tests complémentaires</summary>
+    <div class="actions">
+      <button id="toucher">Test du toucher réel</button>
+      <button id="sf17">Mesurer Stockfish 17.1 lite (7 Mo)</button>
+    </div>
+  </details>
+  <h2>Résultats</h2>
+  <pre id="rapport"></pre>
+</main>
+<script type="module" src="js/banc/banc.js"></script>
+</body>
+</html>
