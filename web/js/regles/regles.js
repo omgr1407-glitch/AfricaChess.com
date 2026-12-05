@@ -179,17 +179,29 @@ export class Partie {
   /** Cases d'où une couleur attaque une case donnée. */
   attaquants(caseNom, couleur) { return this._jeu.attackers(caseNom, couleur); }
 
-  /** PGN avec en-têtes optionnels. */
+  /**
+   * PGN avec en-têtes optionnels. Construit à partir de l'historique, sans rejouer la partie
+   * (pas de longue tâche à la fin d'une partie sur le téléphone).
+   */
   pgn(entetes = {}) {
-    const copie = new Chess(this._fenDepart);
-    if (this._fenDepart !== POSITION_INITIALE) {
-      copie.setHeader('SetUp', '1');
-      copie.setHeader('FEN', this._fenDepart);
-    }
-    for (const [cle, val] of Object.entries(entetes)) copie.setHeader(cle, String(val));
-    copie.setHeader('Result', this.etatFin().resultat);
-    for (const san of this.historique()) copie.move(san);
-    return copie.pgn();
+    // Les sept en-têtes obligatoires du PGN, dans l'ordre, puis les autres.
+    const tous = { Event: '?', Site: '?', Date: '????.??.??', Round: '?', White: '?', Black: '?', ...entetes };
+    if (this._fenDepart !== POSITION_INITIALE) { tous.SetUp = '1'; tous.FEN = this._fenDepart; }
+    const resultat = this.etatFin().resultat;
+    tous.Result = resultat;
+    const lignes = Object.entries(tous).map(([k, v]) => `[${k} "${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"]`);
+    const champs = this._fenDepart.split(' ');
+    let numero = Number(champs[5]) || 1;
+    let trait = champs[1];
+    const morceaux = [];
+    this._coups.forEach((c, i) => {
+      if (trait === 'w') morceaux.push(`${numero}. ${c.san}`);
+      else morceaux.push(i === 0 ? `${numero}... ${c.san}` : c.san);
+      if (trait === 'b') numero++;
+      trait = trait === 'w' ? 'b' : 'w';
+    });
+    morceaux.push(resultat);
+    return `${lignes.join('\n')}\n\n${morceaux.join(' ')}`;
   }
 
   /** État sérialisable minimal (pour la sauvegarde). */
