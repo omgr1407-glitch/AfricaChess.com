@@ -4,12 +4,13 @@ import { creerMoteurNavigateur } from '../analyse/creer-moteur.js';
 import { PRIORITE } from '../analyse/moteur.js';
 import { analyserPartie } from '../analyse/revue.js';
 import { Partie, POSITION_INITIALE } from '../regles/regles.js';
+import { Hasard } from '../commun/hasard.js';
 import {
   observerLonguesTaches, enregistrerImages, observerInteractions, memoireMo,
   octetsCharges, appareil, quantile, attendre,
 } from './mesures.js';
 
-const VERSION_BANC = '2';
+const VERSION_BANC = '3';
 const $ = (s) => document.querySelector(s);
 const longues = observerLonguesTaches();
 const resultats = { version: VERSION_BANC, date: new Date().toLocaleString('fr-FR') };
@@ -108,6 +109,41 @@ async function positionsDeReference() {
     if (i % 6 === 5) fens.push(p.fen());
   });
   return { ref, fens };
+}
+
+// Temps de décision de chaque adversaire (étape 3/4), mesuré par le fil principal
+// autour de l'appel au Worker des adversaires : c'est l'attente réelle du joueur.
+async function mesurerAdversaires(ref) {
+  const { ClientAdversaires } = await import('../adversaires/client.js');
+  const client = new ClientAdversaires();
+  await client.pret();
+  // Positions de la partie de référence (hors ouverture), avec leur historique : 1 sur 4 à partir du demi-coup 8.
+  const p = new Partie();
+  const demandes = [];
+  ref.coups.forEach((san, i) => {
+    p.jouer(san);
+    if (i >= 7 && i % 4 === 3 && !p.estTerminee()) demandes.push({ fen: p.fen(), historique: ref.coups.slice(0, i + 1) });
+  });
+  const lignes = [];
+  const debutLongues = performance.now();
+  for (const id of ['fatou', 'brou', 'yao']) {
+    const profil = await (await fetch(new URL(`../../data/adversaires/${id}.json`, import.meta.url))).json();
+    for (const approche of ['A', 'B']) {
+      const durees = [];
+      for (const [k, d] of demandes.entries()) {
+        const hasard = new Hasard(`banc-${id}-${approche}-${k}`).exporter();
+        const t0 = performance.now();
+        await client.jouer({ ...d, profil, approche, hasard });
+        durees.push(performance.now() - t0);
+      }
+      const l = { id, nom: profil.nom, approche, positions: durees.length, medianeMs: quantile(durees, 0.5), p95Ms: quantile(durees, 0.95), maxMs: Math.max(...durees), noeudsB: profil.noeuds_b, profondeur: profil.profondeur };
+      l.a02 = l.medianeMs <= 1000 && l.p95Ms <= 1500 && l.maxMs <= 3000;
+      lignes.push(l);
+      journal(`${profil.nom}, approche ${approche} : médiane ${ms(l.medianeMs)}, max ${ms(l.maxMs)}.`);
+    }
+  }
+  client.fermer();
+  resultats.adversaires = { lignes, longuesTaches: longues.supporte ? longues.depuis(debutLongues).nombre : null };
 }
 
 async function mesurerTempsCoup(fens) {
@@ -250,7 +286,16 @@ function rapport() {
     L.push('## A-02 Temps d\'un coup (approche B provisoire : Stockfish MultiPV 5)');
     L.push('| Nœuds | Médiane | 95 % | Max | A-02 |', '|---|---|---|---|---|');
     for (const l of r.tempsCoupB) L.push(`| ${l.noeuds} | ${ms(l.medianeMs)} | ${ms(l.p95Ms)} | ${ms(l.maxMs)} | ${l.a02 ? 'oui' : 'non'} |`);
-    L.push('- Approche A (moteur maison) : non mesuré (étape 3)', '');
+    L.push('');
+  }
+  if (r.adversaires) {
+    L.push('## A-02 Temps d\'un coup de chaque adversaire (Worker des adversaires)');
+    L.push('| Adversaire | Approche | Réglage | Médiane | 95 % | Max | A-02 |', '|---|---|---|---|---|---|---|');
+    for (const l of r.adversaires.lignes) {
+      const reglage = l.approche === 'A' ? `profondeur ${l.profondeur}` : `${l.noeudsB} nœuds`;
+      L.push(`| ${l.nom} | ${l.approche} | ${reglage} | ${ms(l.medianeMs)} | ${ms(l.p95Ms)} | ${ms(l.maxMs)} | ${l.a02 ? 'oui' : 'non'} |`);
+    }
+    L.push(`- ${r.adversaires.lignes[0]?.positions ?? 0} positions de la partie de référence par mesure ; longues tâches sur le fil principal pendant ces mesures : ${r.adversaires.longuesTaches ?? 'non mesuré'}`, '');
   }
   if (r.revue) {
     const v = r.revue;
@@ -318,6 +363,8 @@ async function lancerTout() {
     const { ref, fens } = await positionsDeReference();
     etape('Temps d\'un coup…');
     await mesurerTempsCoup(fens);
+    etape('Temps d\'un coup de chaque adversaire…');
+    await mesurerAdversaires(ref);
     etape('Revue d\'une partie de 40 coups…');
     await mesurerRevue(ref);
     etape('Fluidité de l\'échiquier…');
