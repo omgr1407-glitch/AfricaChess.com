@@ -9,11 +9,16 @@ import {
   octetsCharges, appareil, quantile, attendre,
 } from './mesures.js';
 
-const VERSION_BANC = '1';
+const VERSION_BANC = '2';
 const $ = (s) => document.querySelector(s);
 const longues = observerLonguesTaches();
 const resultats = { version: VERSION_BANC, date: new Date().toLocaleString('fr-FR') };
 let moteur = null;
+// Le moteur démarre dès l'ouverture de la page, comme dans le jeu : le temps
+// « utilisable » (A-01) ne doit pas compter le délai avant l'appui sur le bouton.
+const debutMoteur = performance.now();
+const moteurPret = creerMoteurNavigateur().then((m) => ({ m, pretA: performance.now() }));
+moteurPret.catch(() => {});
 
 const POSITIONS_NPS = [
   { nom: 'ouverture', fen: POSITION_INITIALE },
@@ -43,9 +48,12 @@ const verdict = (ok) => (ok === null ? 'à vérifier' : ok ? 'ATTEINT' : 'NON AT
 
 // ——— Mesures ———
 async function mesurerChargement() {
-  const t0 = performance.now();
-  moteur = await creerMoteurNavigateur();
-  const pretA = performance.now();
+  const t0 = debutMoteur;
+  const charge = await moteurPret;
+  moteur = charge.m;
+  const pretA = charge.pretA;
+  const dom = performance.getEntriesByType('navigation')[0];
+  const domPretA = dom ? dom.domContentLoadedEventEnd : NaN;
   await attendre(300); // laisser les entrées de ressources s'enregistrer
   const o = octetsCharges();
   // Les fichiers du moteur sont chargés par le Worker : ils n'apparaissent pas
@@ -62,7 +70,8 @@ async function mesurerChargement() {
     variante: moteur.variante,
     identite: moteur.identite,
     moteurPretMs: pretA - t0,
-    utilisableMs: pretA, // depuis le début de la navigation
+    utilisableMs: Math.max(pretA, Number.isFinite(domPretA) ? domPretA : 0), // depuis le début de la navigation
+    pageAfficheeMs: domPretA,
     octetsTransferes: o.transfere,
     octetsCompresses: o.compresse,
     fichiers: o.fichiers,
@@ -227,7 +236,7 @@ function rapport() {
     L.push(`- Moteur : ${c.identite} (${c.variante})`);
     const total = c.octetsTransferes + c.octetsMoteur;
     L.push(`- Page : ${mo(c.octetsTransferes)} transférés ; moteur (Worker) : ${mo(c.octetsMoteur)} non compressés ; total au plus ${mo(total)}`);
-    L.push(`- Moteur prêt en ${ms(c.moteurPretMs)} ; page utilisable à ${ms(c.utilisableMs)} après le début du chargement`);
+    L.push(`- Page affichée à ${ms(c.pageAfficheeMs)} ; moteur prêt ${ms(c.moteurPretMs)} après le démarrage du script ; page utilisable à ${ms(c.utilisableMs)} après le début du chargement`);
     L.push(`- Verdict (moins de 3 Mo) : ${verdict(c.octetsTransferes > 0 ? total < 3 * 1048576 : null)} ${c.octetsTransferes === 0 ? '(page servie depuis le cache : recharger sans cache pour mesurer)' : ''}`);
     L.push(`- Verdict (utilisable en moins de 5 s) : ${verdict(c.utilisableMs < 5000)} (réseau de ce test : ${a.connexion ?? 'inconnu'})`, '');
   }
