@@ -8,8 +8,10 @@ const DEPART = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 test('lecture des lignes info', () => {
   const i = lireInfo('info depth 15 seldepth 20 multipv 2 score cp -70 nodes 300029 nps 1304473 time 230 pv e2e4 e7e5');
-  assert.deepEqual(i, { multipv: 2, profondeur: 15, score: { cp: -70 }, noeuds: 300029, nps: 1304473, tempsMs: 230, pv: ['e2e4', 'e7e5'] });
-  assert.equal(lireInfo('info depth 3 score cp 10 lowerbound nodes 5 pv e2e4'), null);
+  assert.deepEqual(i, { multipv: 2, profondeur: 15, score: { cp: -70 }, noeuds: 300029, nps: 1304473, tempsMs: 230, pv: ['e2e4', 'e7e5'], borne: false });
+  // Une borne est gardée et marquée (dernière sortie d'une recherche arrêtée sur sa limite de nœuds).
+  assert.equal(lireInfo('info depth 3 score cp 10 lowerbound nodes 5 pv e2e4').borne, true);
+  assert.equal(lireInfo('info depth 3 nodes 5 pv e2e4'), null);
   assert.equal(scoreEnPions({ cp: 150 }, 'b'), -1.5);
   assert.equal(scoreEnPions({ mat: 2 }, 'w'), 98);
   assert.equal(scoreEnPions({ mat: -1 }, 'w'), -99);

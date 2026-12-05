@@ -21,12 +21,16 @@ export class AnalyseAnnulee extends Error {
   }
 }
 
-/** Analyse une ligne « info » UCI. Renvoie null si elle ne contient pas de score exploitable. */
+/**
+ * Analyse une ligne « info » UCI. Renvoie null si elle ne contient pas de score exploitable.
+ * Un score qui n'est qu'une borne (lowerbound / upperbound) est gardé, marqué `borne: true` :
+ * quand la recherche s'arrête sur sa limite de nœuds, la dernière sortie du moteur peut en
+ * contenir une ; l'ignorer laisserait dans sa case MultiPV une ligne d'une itération plus ancienne.
+ */
 export function lireInfo(ligne) {
   if (!ligne.startsWith('info ') || !ligne.includes(' pv ') || !ligne.includes(' score ')) return null;
-  if (ligne.includes(' lowerbound') || ligne.includes(' upperbound')) return null;
   const mots = ligne.split(' ');
-  const info = { multipv: 1, profondeur: 0, score: null, noeuds: 0, nps: 0, tempsMs: 0, pv: [] };
+  const info = { multipv: 1, profondeur: 0, score: null, noeuds: 0, nps: 0, tempsMs: 0, pv: [], borne: false };
   for (let i = 1; i < mots.length; i++) {
     switch (mots[i]) {
       case 'depth': info.profondeur = Number(mots[++i]); break;
@@ -40,6 +44,7 @@ export function lireInfo(ligne) {
         info.score = type === 'mate' ? { mat: val } : { cp: val };
         break;
       }
+      case 'lowerbound': case 'upperbound': info.borne = true; break;
       case 'pv': info.pv = mots.slice(i + 1); i = mots.length; break;
       default: break;
     }

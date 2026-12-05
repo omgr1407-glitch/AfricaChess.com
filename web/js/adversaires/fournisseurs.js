@@ -31,9 +31,15 @@ export function fournisseurB(moteur) {
       const v = scoreEnPions(score, trait); // point de vue des Blancs
       return trait === 'w' ? v : -v;
     };
-    const coups = r.lignes
-      .filter((l) => l.pv.length)
-      .map((l) => ({ uci: l.pv[0], score: pdv(l.score), exact: true }))
+    // Un seul score par coup : celui de la ligne la plus profonde (la plus récente).
+    const parCoup = new Map();
+    for (const l of r.lignes) {
+      if (!l.pv.length) continue;
+      const deja = parCoup.get(l.pv[0]);
+      if (!deja || l.profondeur > deja.profondeur) parCoup.set(l.pv[0], l);
+    }
+    const coups = [...parCoup.values()]
+      .map((l) => ({ uci: l.pv[0], score: pdv(l.score), exact: !l.borne }))
       .sort((a, b) => b.score - a.score);
     return { coups, noeuds: r.noeuds, source: 'B' };
   };
