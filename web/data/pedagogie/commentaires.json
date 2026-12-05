@@ -1,0 +1,47 @@
+{
+  "source": "Règles et formulations reprises du prototype « Coach d'échecs » (voir docs/decisions.md), adaptées au tutoiement du jeu.",
+  "pieces": {
+    "p": { "nom": "pion", "un": "un pion", "ton": "ton pion", "feminin": false },
+    "n": { "nom": "cavalier", "un": "un cavalier", "ton": "ton cavalier", "feminin": false },
+    "b": { "nom": "fou", "un": "un fou", "ton": "ton fou", "feminin": false },
+    "r": { "nom": "tour", "un": "une tour", "ton": "ta tour", "feminin": true },
+    "q": { "nom": "dame", "un": "la dame", "ton": "ta dame", "feminin": true },
+    "k": { "nom": "roi", "un": "le roi", "ton": "ton roi", "feminin": false }
+  },
+  "joueur": {
+    "mat_final": "Échec et mat ! Bravo, la partie est gagnée.",
+    "mat_permis": "Après ce coup, l'adversaire a un mat en {n} : {suite}.",
+    "mat_rate": "Tu avais un mat en {n} : {suite}.",
+    "piece_en_prise": "{piece} en {case} n'est pas assez {protege} : {reponse} {pronom} gagne.",
+    "prise_gratuite_manquee": "{meilleur} gagnait {piece} en {case}, qui n'était pas bien {protege}.",
+    "perte_materiel": "L'adversaire peut répondre {reponse} et gagner du matériel.",
+    "gain_manque": "{meilleur} permettait de gagner du matériel.",
+    "imprecision": "Ce coup n'est pas faux, mais il laisse filer une partie de ton avantage.",
+    "erreur_generale": "Ce coup aide ton adversaire : sa position devient bien meilleure.",
+    "meilleur_coup": "Meilleur coup : {meilleur}.",
+    "meilleur_coup_suite": "Meilleur coup : {meilleur} (suite : {suite}).",
+    "meilleur_mat": "Le meilleur coup : tu as un mat en {n} !",
+    "meilleur_roque": "Roquer met ton roi à l'abri et active ta tour. Excellent réflexe.",
+    "meilleur_prise": "Bonne prise : c'est exactement le coup du moteur.",
+    "meilleur_echec": "Échec bien trouvé, c'est le meilleur coup.",
+    "meilleur_general": "C'est exactement le coup que le moteur aurait joué.",
+    "excellent": "Très bon coup, aussi fort ou presque que le meilleur.",
+    "excellent_avec": "Très bon coup, aussi fort ou presque que le meilleur ({meilleur} était aussi très bien).",
+    "bon": "Coup correct.",
+    "bon_avec": "Coup correct. {meilleur} était un peu plus précis."
+  },
+  "adversaire": {
+    "mat_final": "Échec et mat : {nom} gagne la partie.",
+    "erreur_punir": "{nom} se trompe ici. Tu pouvais en profiter avec {reponse}.",
+    "erreur_generale": "{nom} se trompe ici : sa position devient moins bonne.",
+    "bon": "Coup solide de {nom}."
+  },
+  "conseil": "Conseil : {texte}",
+  "conseils_ouverture": {
+    "dame_precoce": "Sortir la dame trop tôt l'expose aux attaques : l'adversaire va la chasser en développant ses pièces.",
+    "roi_bouge": "En bougeant ton roi, tu perds le droit de roquer. Garde-le à l'abri et roque tôt.",
+    "cavalier_bord": "Un cavalier sur le bord contrôle peu de cases : vise plutôt le centre (c3, f3, c6, f6).",
+    "pion_f": "Avancer le pion f tôt affaiblit la protection de ton roi.",
+    "meme_piece": "Évite de jouer deux fois la même pièce dans l'ouverture : sors d'abord les autres."
+  }
+}
