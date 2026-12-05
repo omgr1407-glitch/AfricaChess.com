@@ -26,7 +26,7 @@ export class ClientAdversaires {
    * Demande le coup de l'adversaire.
    * @param {{ fen: string, historique: string[], profil: object, approche: 'A'|'B', hasard: object }} demande
    *        hasard : état exporté du générateur à graine de ce joueur (Hasard#exporter)
-   * @returns {Promise<{ decision: { uci, san, cause, details }, hasard: object, dureeMs: number }>}
+   * @returns {Promise<{ decision: { uci, san, cause, details }, hasard: object, dureeMs: number, enPriseJoueur: object|null }>}
    */
   async jouer(demande) {
     await this._pret;
