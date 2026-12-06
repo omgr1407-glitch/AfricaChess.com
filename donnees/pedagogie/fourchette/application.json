@@ -1,0 +1,74 @@
+{
+ "source": "Positions de départ écrites pour la phase 0 (ouvertures connues), vérifiées par outils/contenu/verifier-contenu.mjs : légalité, équilibre (moteur) et apparition d'une fourchette gagnante dans les 10 coups en parties simulées.",
+ "adversaire": "fatou",
+ "couleurJoueur": "w",
+ "coupsMax": 10,
+ "parties": [
+  {
+   "id": "deux-cavaliers",
+   "titre": "Partie 1 : les deux cavaliers",
+   "coups": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Nf6"
+   ],
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "indice": "Le pion f7 n'est protégé que par le roi. Un cavalier en f7 attaquerait la dame d8 et la tour h8…",
+   "verification": {
+    "parties": 40,
+    "taux": 0.95,
+    "pourLeJoueur": 16,
+    "menacesDeFatou": 23,
+    "joueurSimule": "profil de M. Brou sans livre, approche A",
+    "graines": "app-deux-cavaliers-<i>-j / -f"
+   }
+  },
+  {
+   "id": "fourchette-pion",
+   "titre": "Partie 2 : le coup du pion",
+   "coups": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Bc5"
+   ],
+   "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+   "indice": "Le fou c5 et le cavalier noir peuvent se retrouver sur la même rangée : un pion qui avance peut les attaquer tous les deux.",
+   "verification": {
+    "parties": 40,
+    "taux": 0.73,
+    "pourLeJoueur": 16,
+    "menacesDeFatou": 13,
+    "joueurSimule": "profil de M. Brou sans livre, approche A",
+    "graines": "app-fourchette-pion-<i>-j / -f"
+   }
+  },
+  {
+   "id": "italienne",
+   "titre": "Partie 3 : l'italienne",
+   "coups": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5"
+   ],
+   "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "indice": "Regarde les pièces noires non protégées, et les cases où ton cavalier ou un pion pourrait en attaquer deux.",
+   "verification": {
+    "parties": 40,
+    "taux": 0.65,
+    "pourLeJoueur": 9,
+    "menacesDeFatou": 18,
+    "joueurSimule": "profil de M. Brou sans livre, approche A",
+    "graines": "app-italienne-<i>-j / -f"
+   }
+  }
+ ]
+}
