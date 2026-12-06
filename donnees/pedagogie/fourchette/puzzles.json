@@ -1,0 +1,896 @@
+{
+ "genere": "2026-12-06T06:28:51.580Z",
+ "regles": {
+  "noeuds": 400000,
+  "ecartMin": 1.5,
+  "moteur": "Stockfish 10 (WebAssembly, Node)",
+  "filtres": "thème fork, classement 600 à 1000, popularité ≥ 80, parties ≥ 500, 2 coups à trouver"
+ },
+ "testAvant": [
+  {
+   "id": "2HGj2",
+   "source": "https://lichess.org/game/UZjv4jqR#53",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 649,
+   "popularite": 93,
+   "parties": 1470,
+   "themes": [
+    "advantage",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "5k2/1R2r1pp/pB3p2/4p3/5n2/2P2P2/PP3KPP/8 w - - 0 27",
+   "coups": [
+    "b6c5",
+    "f4d3",
+    "f2e3",
+    "d3c5"
+   ],
+   "verification": [
+    {
+     "fen": "5k2/1R2r1pp/p4p2/2B1p3/5n2/2P2P2/PP3KPP/8 b - - 1 27",
+     "solution": "f4d3",
+     "ecart": 10.09,
+     "mat": false,
+     "score": 3.12
+    },
+    {
+     "fen": "5k2/1R2r1pp/p4p2/2B1p3/8/2PnKP2/PP4PP/8 b - - 3 28",
+     "solution": "d3c5",
+     "ecart": 11.73,
+     "mat": false,
+     "score": 3.22
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "44pMV",
+   "source": "https://lichess.org/game/birlyvAx#73",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 831,
+   "popularite": 95,
+   "parties": 554,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "8/4R2p/p4rk1/N4p2/8/2n2P1P/5KP1/8 w - - 6 37",
+   "coups": [
+    "f2e3",
+    "c3d5",
+    "e3d3",
+    "d5e7"
+   ],
+   "verification": [
+    {
+     "fen": "8/4R2p/p4rk1/N4p2/8/2n1KP1P/6P1/8 b - - 7 37",
+     "solution": "c3d5",
+     "ecart": 7.73,
+     "mat": false,
+     "score": 7.67
+    },
+    {
+     "fen": "8/4R2p/p4rk1/N2n1p2/8/3K1P1P/6P1/8 b - - 9 38",
+     "solution": "d5e7",
+     "ecart": 7.21,
+     "mat": false,
+     "score": 7.58
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "Kievv",
+   "source": "https://lichess.org/game/HC2GMDku/black#68",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 847,
+   "popularite": 95,
+   "parties": 605,
+   "themes": [
+    "crushing",
+    "fork",
+    "middlegame",
+    "short"
+   ],
+   "fen": "4r3/1p1k1R2/7b/3p3P/2pB4/2PnN3/rPK5/1R6 b - - 2 34",
+   "coups": [
+    "d7c6",
+    "f7f6",
+    "c6d7",
+    "f6h6"
+   ],
+   "verification": [
+    {
+     "fen": "4r3/1p3R2/2k4b/3p3P/2pB4/2PnN3/rPK5/1R6 w - - 3 35",
+     "solution": "f7f6",
+     "ecart": 7.64,
+     "mat": false,
+     "score": 6.67
+    },
+    {
+     "fen": "4r3/1p1k4/5R1b/3p3P/2pB4/2PnN3/rPK5/1R6 w - - 5 36",
+     "solution": "f6h6",
+     "ecart": 5.83,
+     "mat": false,
+     "score": 5.73
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "0MROi",
+   "source": "https://lichess.org/game/w7hQYkAd/black#64",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 924,
+   "popularite": 98,
+   "parties": 1201,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "2r5/1p3pk1/3N3p/p3P3/2P2K2/1P6/P6P/8 b - - 1 32",
+   "coups": [
+    "c8c7",
+    "d6e8",
+    "g7f8",
+    "e8c7"
+   ],
+   "verification": [
+    {
+     "fen": "8/1pr2pk1/3N3p/p3P3/2P2K2/1P6/P6P/8 w - - 2 33",
+     "solution": "d6e8",
+     "ecart": 9.04,
+     "mat": false,
+     "score": 8.27
+    },
+    {
+     "fen": "4Nk2/1pr2p2/7p/p3P3/2P2K2/1P6/P6P/8 w - - 4 34",
+     "solution": "e8c7",
+     "ecart": 9.93,
+     "mat": false,
+     "score": 8.94
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "PNy1C",
+   "source": "https://lichess.org/game/VMzrvqWU#11",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 948,
+   "popularite": 96,
+   "parties": 8455,
+   "themes": [
+    "crushing",
+    "fork",
+    "opening",
+    "short"
+   ],
+   "fen": "r2qkbnr/pp2pppp/2n5/3p4/3P2b1/1P3N2/P1P2PPP/RNBQKB1R w KQkq - 1 6",
+   "coups": [
+    "f1b5",
+    "d8a5",
+    "b1d2",
+    "a5b5"
+   ],
+   "verification": [
+    {
+     "fen": "r2qkbnr/pp2pppp/2n5/1B1p4/3P2b1/1P3N2/P1P2PPP/RNBQK2R b KQkq - 2 6",
+     "solution": "d8a5",
+     "ecart": 3.99,
+     "mat": false,
+     "score": 4.51
+    },
+    {
+     "fen": "r3kbnr/pp2pppp/2n5/qB1p4/3P2b1/1P3N2/P1PN1PPP/R1BQK2R b KQkq - 4 7",
+     "solution": "a5b5",
+     "ecart": 4.39,
+     "mat": false,
+     "score": 4.62
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "17IJY",
+   "source": "https://lichess.org/game/szdZBNrt/black#104",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 998,
+   "popularite": 92,
+   "parties": 651,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "8/6k1/2p5/N4p2/P4P2/1b5p/1r3B1P/5K2 b - - 1 52",
+   "coups": [
+    "b3a4",
+    "f2d4",
+    "g7h6",
+    "d4b2"
+   ],
+   "verification": [
+    {
+     "fen": "8/6k1/2p5/N4p2/b4P2/7p/1r3B1P/5K2 w - - 0 53",
+     "solution": "f2d4",
+     "ecart": 10.22,
+     "mat": false,
+     "score": 3.03
+    },
+    {
+     "fen": "8/8/2p4k/N4p2/b2B1P2/7p/1r5P/5K2 w - - 2 54",
+     "solution": "d4b2",
+     "ecart": 11.04,
+     "mat": false,
+     "score": 3.17
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "A45BS",
+   "source": "https://lichess.org/game/Ywm3w7Oy#75",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 904,
+   "popularite": 97,
+   "parties": 1885,
+   "themes": [
+    "deflection",
+    "endgame",
+    "mate",
+    "mateIn2",
+    "pillsburysMate",
+    "short"
+   ],
+   "fen": "8/kp3pQ1/2r5/p5p1/4P1P1/Pb1P1n1P/1P6/1K1R4 w - - 2 38",
+   "coups": [
+    "d1c1",
+    "f3d2",
+    "b1a1",
+    "c6c1"
+   ],
+   "verification": [
+    {
+     "fen": "8/kp3pQ1/2r5/p5p1/4P1P1/Pb1P1n1P/1P6/1KR5 b - - 3 38",
+     "solution": "f3d2",
+     "ecart": 105.76,
+     "mat": true,
+     "score": 98
+    },
+    {
+     "fen": "8/kp3pQ1/2r5/p5p1/4P1P1/Pb1P3P/1P1n4/K1R5 b - - 5 39",
+     "solution": "c6c1",
+     "ecart": 106.96,
+     "mat": true,
+     "score": 99
+    }
+   ],
+   "type": "autre"
+  },
+  {
+   "id": "kUWky",
+   "source": "https://lichess.org/game/HKSRFwx0/black#34",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 961,
+   "popularite": 96,
+   "parties": 2084,
+   "themes": [
+    "backRankMate",
+    "mate",
+    "mateIn2",
+    "middlegame",
+    "short"
+   ],
+   "fen": "4k2r/1bp1npb1/1p4pp/1N6/4PB2/8/PPP3PP/2KR4 b k - 0 17",
+   "coups": [
+    "b7e4",
+    "b5c7",
+    "e8f8",
+    "d1d8"
+   ],
+   "verification": [
+    {
+     "fen": "4k2r/2p1npb1/1p4pp/1N6/4bB2/8/PPP3PP/2KR4 w k - 0 18",
+     "solution": "b5c7",
+     "ecart": 101.63,
+     "mat": true,
+     "score": 98
+    },
+    {
+     "fen": "5k1r/2N1npb1/1p4pp/8/4bB2/8/PPP3PP/2KR4 w - - 1 19",
+     "solution": "d1d8",
+     "ecart": 102.35,
+     "mat": true,
+     "score": 99
+    }
+   ],
+   "type": "autre"
+  }
+ ],
+ "testApres": [
+  {
+   "id": "2Bm2i",
+   "source": "https://lichess.org/game/DMxpzDym#37",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 738,
+   "popularite": 100,
+   "parties": 682,
+   "themes": [
+    "advantage",
+    "fork",
+    "middlegame",
+    "short"
+   ],
+   "fen": "r1b4r/2k3p1/p3p2p/1pb1P3/3R2P1/2N5/PPP1B2P/2K4R w - - 2 19",
+   "coups": [
+    "d4f4",
+    "c5e3",
+    "c1b1",
+    "e3f4"
+   ],
+   "verification": [
+    {
+     "fen": "r1b4r/2k3p1/p3p2p/1pb1P3/5RP1/2N5/PPP1B2P/2K4R b - - 3 19",
+     "solution": "c5e3",
+     "ecart": 7.46,
+     "mat": false,
+     "score": 7.47
+    },
+    {
+     "fen": "r1b4r/2k3p1/p3p2p/1p2P3/5RP1/2N1b3/PPP1B2P/1K5R b - - 5 20",
+     "solution": "e3f4",
+     "ecart": 7.78,
+     "mat": false,
+     "score": 7.56
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "lriQn",
+   "source": "https://lichess.org/game/kL5tjCZb#89",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 810,
+   "popularite": 96,
+   "parties": 873,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "8/p7/1p2k3/5pK1/2P2P2/1P6/P2B1n2/8 w - - 3 45",
+   "coups": [
+    "a2a3",
+    "f2e4",
+    "g5h4",
+    "e4d2"
+   ],
+   "verification": [
+    {
+     "fen": "8/p7/1p2k3/5pK1/2P2P2/PP6/3B1n2/8 b - - 0 45",
+     "solution": "f2e4",
+     "ecart": 8.74,
+     "mat": false,
+     "score": 7.27
+    },
+    {
+     "fen": "8/p7/1p2k3/5p2/2P1nP1K/PP6/3B4/8 b - - 2 46",
+     "solution": "e4d2",
+     "ecart": 9.13,
+     "mat": false,
+     "score": 7.87
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "4xsPg",
+   "source": "https://lichess.org/game/GA1lKmp5/black#36",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 858,
+   "popularite": 98,
+   "parties": 944,
+   "themes": [
+    "crushing",
+    "fork",
+    "middlegame",
+    "short"
+   ],
+   "fen": "1r2k2r/p3bp2/b1p1p3/1qp1Pp1p/P4P2/3pBQ2/1P1N2PP/R4RK1 b k - 0 18",
+   "coups": [
+    "b5b4",
+    "f3c6",
+    "e8f8",
+    "c6a6"
+   ],
+   "verification": [
+    {
+     "fen": "1r2k2r/p3bp2/b1p1p3/2p1Pp1p/Pq3P2/3pBQ2/1P1N2PP/R4RK1 w k - 1 19",
+     "solution": "f3c6",
+     "ecart": 5.78,
+     "mat": false,
+     "score": 4.9
+    },
+    {
+     "fen": "1r3k1r/p3bp2/b1Q1p3/2p1Pp1p/Pq3P2/3pB3/1P1N2PP/R4RK1 w - - 1 20",
+     "solution": "c6a6",
+     "ecart": 5.97,
+     "mat": false,
+     "score": 5
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "wZzFX",
+   "source": "https://lichess.org/game/z8AqA0O6#47",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 915,
+   "popularite": 100,
+   "parties": 1073,
+   "themes": [
+    "advantage",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "r5k1/p1R2ppp/1p6/4n3/4P1Q1/5N1P/q4PP1/6K1 w - - 3 24",
+   "coups": [
+    "f3e5",
+    "a2a1",
+    "g1h2",
+    "a1e5"
+   ],
+   "verification": [
+    {
+     "fen": "r5k1/p1R2ppp/1p6/4N3/4P1Q1/7P/q4PP1/6K1 b - - 0 24",
+     "solution": "a2a1",
+     "ecart": 7.46,
+     "mat": false,
+     "score": 1.81
+    },
+    {
+     "fen": "r5k1/p1R2ppp/1p6/4N3/4P1Q1/7P/5PPK/q7 b - - 2 25",
+     "solution": "a1e5",
+     "ecart": 10.21,
+     "mat": false,
+     "score": 1.96
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "pmFyp",
+   "source": "https://lichess.org/game/HJDJEaqV#29",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 956,
+   "popularite": 92,
+   "parties": 3149,
+   "themes": [
+    "advantage",
+    "fork",
+    "middlegame",
+    "short"
+   ],
+   "fen": "r2qk1r1/pp1n1pBp/3b2b1/1Bpp4/6P1/1P2PN1P/P1P2P2/R2QK2R w KQq - 1 15",
+   "coups": [
+    "g7b2",
+    "d8a5",
+    "d1d2",
+    "a5b5"
+   ],
+   "verification": [
+    {
+     "fen": "r2qk1r1/pp1n1p1p/3b2b1/1Bpp4/6P1/1P2PN1P/PBP2P2/R2QK2R b KQq - 2 15",
+     "solution": "d8a5",
+     "ecart": 2.82,
+     "mat": false,
+     "score": 2.35
+    },
+    {
+     "fen": "r3k1r1/pp1n1p1p/3b2b1/qBpp4/6P1/1P2PN1P/PBPQ1P2/R3K2R b KQq - 4 16",
+     "solution": "a5b5",
+     "ecart": 3.16,
+     "mat": false,
+     "score": 2.69
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "TcW8l",
+   "source": "https://lichess.org/game/ulckj7FB/black#54",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 982,
+   "popularite": 96,
+   "parties": 1046,
+   "themes": [
+    "advantage",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "6k1/1pp2rp1/p2p2q1/3Np3/2Pb2Pp/1P1p1Q1P/P4PK1/2R2R2 b - - 0 27",
+   "coups": [
+    "f7f3",
+    "d5e7",
+    "g8h7",
+    "e7g6"
+   ],
+   "verification": [
+    {
+     "fen": "6k1/1pp3p1/p2p2q1/3Np3/2Pb2Pp/1P1p1r1P/P4PK1/2R2R2 w - - 0 28",
+     "solution": "d5e7",
+     "ecart": 12.55,
+     "mat": false,
+     "score": 5.21
+    },
+    {
+     "fen": "8/1pp1N1pk/p2p2q1/4p3/2Pb2Pp/1P1p1r1P/P4PK1/2R2R2 w - - 2 29",
+     "solution": "e7g6",
+     "ecart": 14.03,
+     "mat": false,
+     "score": 5.25
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "va0Vj",
+   "source": "https://lichess.org/game/ahKMsW5o#55",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 943,
+   "popularite": 100,
+   "parties": 775,
+   "themes": [
+    "advantage",
+    "endgame",
+    "pin",
+    "short"
+   ],
+   "fen": "3r2k1/p4p1p/1p1P2pq/4R3/3Q4/1P3PP1/P4P1P/2r1R1K1 w - - 1 28",
+   "coups": [
+    "e5e8",
+    "d8e8",
+    "e1c1",
+    "h6c1"
+   ],
+   "verification": [
+    {
+     "fen": "3rR1k1/p4p1p/1p1P2pq/8/3Q4/1P3PP1/P4P1P/2r1R1K1 b - - 2 28",
+     "solution": "d8e8",
+     "ecart": 28.5,
+     "mat": false,
+     "score": 6.41
+    },
+    {
+     "fen": "4r1k1/p4p1p/1p1P2pq/8/3Q4/1P3PP1/P4P1P/2R3K1 b - - 0 29",
+     "solution": "h6c1",
+     "ecart": 11.13,
+     "mat": false,
+     "score": 6.74
+    }
+   ],
+   "type": "autre"
+  },
+  {
+   "id": "qaVUe",
+   "source": "https://lichess.org/game/JuUMkrpb/black#64",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 960,
+   "popularite": 100,
+   "parties": 589,
+   "themes": [
+    "endgame",
+    "mate",
+    "mateIn2",
+    "short"
+   ],
+   "fen": "3R1k2/pbq2p2/4p3/2p2p2/2P4Q/8/P5rP/5K2 b - - 2 32",
+   "coups": [
+    "f8g7",
+    "h4h8",
+    "g7g6",
+    "d8g8"
+   ],
+   "verification": [
+    {
+     "fen": "3R4/pbq2pk1/4p3/2p2p2/2P4Q/8/P5rP/5K2 w - - 3 33",
+     "solution": "h4h8",
+     "ecart": 98,
+     "mat": true,
+     "score": 98
+    },
+    {
+     "fen": "3R3Q/pbq2p2/4p1k1/2p2p2/2P5/8/P5rP/5K2 w - - 5 34",
+     "solution": "d8g8",
+     "ecart": 101.67,
+     "mat": true,
+     "score": 99
+    }
+   ],
+   "type": "autre"
+  }
+ ],
+ "reconnaissance": [
+  {
+   "id": "lZ2pk",
+   "source": "https://lichess.org/game/VgsIuhNQ#67",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 991,
+   "popularite": 93,
+   "parties": 955,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "master",
+    "short"
+   ],
+   "fen": "8/5kP1/p3p2p/1p2P1P1/2p4P/2Pn1B2/2K5/8 w - - 1 34",
+   "coups": [
+    "g5h6",
+    "d3e1",
+    "c2d1",
+    "e1f3"
+   ],
+   "verification": [
+    {
+     "fen": "8/5kP1/p3p2P/1p2P3/2p4P/2Pn1B2/2K5/8 b - - 0 34",
+     "solution": "d3e1",
+     "ecart": 7.68,
+     "mat": false,
+     "score": 6.57
+    },
+    {
+     "fen": "8/5kP1/p3p2P/1p2P3/2p4P/2P2B2/8/3Kn3 b - - 2 35",
+     "solution": "e1f3",
+     "ecart": 11.42,
+     "mat": false,
+     "score": 7.98
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "1XHFQ",
+   "source": "https://lichess.org/game/MZaCWYTw#49",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 835,
+   "popularite": 92,
+   "parties": 578,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "6k1/1bp2pqp/p7/1p2P3/5n2/P1PQ4/2B2PP1/R5K1 w - - 1 25",
+   "coups": [
+    "d3g3",
+    "f4e2",
+    "g1f1",
+    "e2g3"
+   ],
+   "verification": [
+    {
+     "fen": "6k1/1bp2pqp/p7/1p2P3/5n2/P1P3Q1/2B2PP1/R5K1 b - - 2 25",
+     "solution": "f4e2",
+     "ecart": 14.94,
+     "mat": false,
+     "score": 13.03
+    },
+    {
+     "fen": "6k1/1bp2pqp/p7/1p2P3/8/P1P3Q1/2B1nPP1/R4K2 b - - 4 26",
+     "solution": "e2g3",
+     "ecart": 15.68,
+     "mat": false,
+     "score": 14.17
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "aG0gp",
+   "source": "https://lichess.org/game/C6dVOQUF#47",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 756,
+   "popularite": 95,
+   "parties": 2307,
+   "themes": [
+    "crushing",
+    "fork",
+    "master",
+    "masterVsMaster",
+    "middlegame",
+    "short"
+   ],
+   "fen": "2r4k/pp2n1pp/4Q1n1/q1p5/2B5/2P4K/1P3P1P/3R1R2 w - - 4 24",
+   "coups": [
+    "d1d7",
+    "g6f4",
+    "h3g3",
+    "f4e6"
+   ],
+   "verification": [
+    {
+     "fen": "2r4k/pp1Rn1pp/4Q1n1/q1p5/2B5/2P4K/1P3P1P/5R2 b - - 5 24",
+     "solution": "g6f4",
+     "ecart": 7.77,
+     "mat": false,
+     "score": 7.86
+    },
+    {
+     "fen": "2r4k/pp1Rn1pp/4Q3/q1p5/2B2n2/2P3K1/1P3P1P/5R2 b - - 7 25",
+     "solution": "f4e6",
+     "ecart": 9.34,
+     "mat": false,
+     "score": 7.97
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "vPxbj",
+   "source": "https://lichess.org/game/2thVGkxb#87",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 792,
+   "popularite": 93,
+   "parties": 532,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "master",
+    "short"
+   ],
+   "fen": "8/6pk/8/2R5/5n2/2p5/P5PP/6K1 w - - 0 44",
+   "coups": [
+    "g1f2",
+    "f4d3",
+    "f2f3",
+    "d3c5"
+   ],
+   "verification": [
+    {
+     "fen": "8/6pk/8/2R5/5n2/2p5/P4KPP/8 b - - 1 44",
+     "solution": "f4d3",
+     "ecart": 10.31,
+     "mat": false,
+     "score": 3.4
+    },
+    {
+     "fen": "8/6pk/8/2R5/8/2pn1K2/P5PP/8 b - - 3 45",
+     "solution": "d3c5",
+     "ecart": 3.88,
+     "mat": false,
+     "score": 3.88
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "Ld0iw",
+   "source": "https://lichess.org/game/cCeFrC3G/black#78",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 671,
+   "popularite": 86,
+   "parties": 1229,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "8/2p5/p4k2/8/1N1P1r1p/2P5/PP4P1/6K1 b - - 1 39",
+   "coups": [
+    "a6a5",
+    "b4d5",
+    "f6g5",
+    "d5f4"
+   ],
+   "verification": [
+    {
+     "fen": "8/2p5/5k2/p7/1N1P1r1p/2P5/PP4P1/6K1 w - - 0 40",
+     "solution": "b4d5",
+     "ecart": 4.43,
+     "mat": false,
+     "score": 3.96
+    },
+    {
+     "fen": "8/2p5/8/p2N2k1/3P1r1p/2P5/PP4P1/6K1 w - - 2 41",
+     "solution": "d5f4",
+     "ecart": 4.89,
+     "mat": false,
+     "score": 4.89
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "4qH3d",
+   "source": "https://lichess.org/game/mQCPuLdN#115",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 975,
+   "popularite": 84,
+   "parties": 508,
+   "themes": [
+    "advantage",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "8/8/5k2/1r1B4/3P1P2/p4K2/8/1n5R w - - 8 58",
+   "coups": [
+    "d5c4",
+    "b1d2",
+    "f3e2",
+    "d2c4"
+   ],
+   "verification": [
+    {
+     "fen": "8/8/5k2/1r6/2BP1P2/p4K2/8/1n5R b - - 9 58",
+     "solution": "b1d2",
+     "ecart": 3.42,
+     "mat": false,
+     "score": 3.54
+    },
+    {
+     "fen": "8/8/5k2/1r6/2BP1P2/p7/3nK3/7R b - - 11 59",
+     "solution": "d2c4",
+     "ecart": 3.62,
+     "mat": false,
+     "score": 3.62
+    }
+   ],
+   "type": "fourchette"
+  },
+  {
+   "id": "gmAts",
+   "source": "https://lichess.org/game/vWkvYojZ#63",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 969,
+   "popularite": 95,
+   "parties": 3231,
+   "themes": [
+    "crushing",
+    "endgame",
+    "fork",
+    "short"
+   ],
+   "fen": "7k/pp1R3p/6p1/6q1/5p1b/1B3P2/PPR2P2/6K1 w - - 2 32",
+   "coups": [
+    "g1f1",
+    "g5b5",
+    "c2c4",
+    "b5d7"
+   ],
+   "verification": [
+    {
+     "fen": "7k/pp1R3p/6p1/6q1/5p1b/1B3P2/PPR2P2/5K2 b - - 3 32",
+     "solution": "g5b5",
+     "ecart": 15.31,
+     "mat": false,
+     "score": 8.13
+    },
+    {
+     "fen": "7k/pp1R3p/6p1/1q6/2R2p1b/1B3P2/PP3P2/5K2 b - - 5 33",
+     "solution": "b5d7",
+     "ecart": 8.1,
+     "mat": false,
+     "score": 8.1
+    }
+   ],
+   "type": "fourchette"
+  }
+ ]
+}
