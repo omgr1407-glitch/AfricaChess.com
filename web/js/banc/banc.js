@@ -41,6 +41,15 @@ function etat(texte) { $('#etat').textContent = texte; }
 function etape(texte) {
   etat(texte);
   reperes.push({ nom: texte.replace(/…$/, ''), t: performance.now() });
+  memoriser(`en cours : ${texte}`);
+}
+// Le rapport (même partiel) est gardé pour « Copier le journal » de l'écran de jeu :
+// si une mesure bloque sur le téléphone, ce qui a été mesuré avant n'est pas perdu.
+export const CLE_RAPPORT_BANC = 'africachess.banc-rapport';
+function memoriser(statut) {
+  try {
+    localStorage.setItem(CLE_RAPPORT_BANC, JSON.stringify({ date: new Date().toISOString(), statut, texte: rapport() }));
+  } catch { /* stockage refusé ou rapport incomplet : rien à garder */ }
 }
 const ms = (x) => (Number.isFinite(x) ? `${Math.round(x)} ms` : 'non mesuré');
 const s = (x) => (Number.isFinite(x) ? `${(x / 1000).toFixed(1)} s` : 'non mesuré');
@@ -345,6 +354,7 @@ function rapport() {
 function afficherRapport() {
   $('#rapport').textContent = rapport();
   $('#copier').disabled = false;
+  memoriser('terminé');
 }
 
 // ——— Déroulement ———
