@@ -32,6 +32,13 @@
     </div>
   </div>
   <button type="button" id="jouer" class="principal large">Jouer</button>
+  <h2>Apprendre</h2>
+  <button type="button" id="ouvrir-fourchette" class="adversaire module">
+    <span class="initiales" aria-hidden="true" style="background:#2f9e6e">♞&#xFE0E;</span>
+    <span><strong>La fourchette</strong><span class="doux" id="fourchette-resume">5 étapes, environ 30 minutes</span></span>
+    <span class="niveau" aria-hidden="true">›</span>
+  </button>
+  <button type="button" id="recommencer-fourchette" hidden>Recommencer le module depuis le début</button>
   <div class="actions-secondaires">
     <button type="button" id="copier-journal">Copier le journal</button>
     <a class="bouton" href="banc.html">Banc d'essai</a>
@@ -99,6 +106,37 @@
     <button type="button" id="revue-arreter">Arrêter l'analyse</button>
   </div>
 </section>
+
+<!-- Module « La fourchette » (contrat 2.7). -->
+<section id="ecran-fourchette" class="ecran" hidden>
+  <header class="entete-revue">
+    <button type="button" id="f-retour" aria-label="Retour à l'accueil">← Accueil</button>
+    <h2>La fourchette</h2>
+  </header>
+  <p id="f-progres" class="doux"></p>
+  <p id="f-consigne" class="consigne"></p>
+  <p id="f-tour" class="doux" role="status" aria-live="polite"></p>
+  <div id="echiquier-fourchette"></div>
+  <p id="f-etat" class="doux" role="status" aria-live="polite"></p>
+  <div id="f-choix" class="actions" hidden></div>
+  <div id="f-texte" class="commentaire" aria-live="polite" hidden></div>
+  <div class="actions">
+    <button type="button" id="f-suivant" class="principal" hidden></button>
+  </div>
+  <div class="actions-secondaires">
+    <button type="button" id="f-signaler">Signaler une erreur</button>
+  </div>
+</section>
+
+<!-- Signalement d'une erreur de contenu (A-16). -->
+<dialog id="signalement" aria-labelledby="titre-signalement">
+  <p id="titre-signalement">Qu'est-ce qui ne va pas ? (facultatif)</p>
+  <textarea id="signalement-texte" rows="3" style="width:100%;font:inherit"></textarea>
+  <div class="actions">
+    <button type="button" id="signalement-envoyer" class="principal">Signaler</button>
+    <button type="button" id="signalement-annuler">Annuler</button>
+  </div>
+</dialog>
 
 <!-- Choix de la pièce de promotion (F-02). -->
 <dialog id="promotion" aria-labelledby="titre-promotion">

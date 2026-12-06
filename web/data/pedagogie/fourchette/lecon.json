@@ -1,0 +1,76 @@
+{
+ "source": "Positions écrites pour la phase 0, vérifiées par outils/contenu/verifier-contenu.mjs (légalité, détecteur de fourchette, moteur).",
+ "etapes": [
+  {
+   "id": "definition",
+   "titre": "Qu'est-ce qu'une fourchette ?",
+   "fen": "r3r1k1/pp3ppp/8/1N6/5B2/8/PP3PPP/2R3K1 w - - 0 1",
+   "coup": "b5c7",
+   "avant": "Une fourchette, c'est UN coup qui attaque DEUX pièces adverses en même temps. Regarde le cavalier blanc et les deux tours noires.",
+   "apres": "Cc7 ! Le cavalier attaque les deux tours à la fois, et le fou f4 le protège. L'adversaire ne peut en sauver qu'une : tu gagnes une tour.",
+   "attendu": "gagnante"
+  },
+  {
+   "id": "cavalier",
+   "titre": "La fourchette de cavalier : roi + tour",
+   "fen": "r3k3/pp3ppp/8/1N6/8/8/PPP2PPP/6K1 w - - 0 1",
+   "coup": "b5c7",
+   "avant": "Le cavalier est le roi des fourchettes : il saute, et ses attaques sont difficiles à voir. Où peut-il attaquer le roi ET la tour ?",
+   "apres": "Cc7+ ! Le roi est en échec : il doit bouger. Au coup suivant, le cavalier prend la tour a8.",
+   "attendu": "gagnante"
+  },
+  {
+   "id": "pion",
+   "titre": "La fourchette de pion",
+   "fen": "r5k1/pp3ppp/3b1n2/8/3PP3/2N5/PP3PPP/R5K1 w - - 0 1",
+   "coup": "e4e5",
+   "avant": "Même le plus petit soldat peut faire une fourchette. Regarde le fou d6 et le cavalier f6.",
+   "apres": "e5 ! Le pion attaque le fou ET le cavalier. Il ne vaut qu'un point : quoi qu'il arrive, l'adversaire perd une pièce.",
+   "attendu": "gagnante"
+  },
+  {
+   "id": "dame",
+   "titre": "La fourchette de dame",
+   "fen": "4k2r/ppp2ppp/8/8/7b/8/PP3PPP/3QK2R w - - 0 1",
+   "coup": "d1a4",
+   "avant": "La dame va loin, dans toutes les directions. Le fou h4 n'est pas protégé…",
+   "apres": "Da4+ ! Échec au roi, et en même temps la dame vise le fou h4 sur la rangée. Après la parade, la dame prend le fou.",
+   "attendu": "gagnante"
+  },
+  {
+   "id": "eviter",
+   "titre": "Comment l'éviter",
+   "fen": "r5k1/ppp1qppp/8/3n4/8/6P1/PPP3KP/RN1Q1R2 b - - 0 1",
+   "coup": "d5e3",
+   "avant": "Avant chaque coup, regarde les cases où ses cavaliers peuvent sauter. Ici, c'est au cavalier noir de jouer : vois-tu le danger pour les Blancs ?",
+   "apres": "Ce3+ attaque le roi, la dame et la tour f1 en même temps : les Blancs perdent leur dame. Il fallait surveiller la case e3 avant : un pion en d2 ou en f2 l'aurait protégée.",
+   "attendu": "gagnante"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "question": "Les Blancs jouent. Quel coup est une fourchette gagnante ?",
+   "fen": "6k1/1pr1qpp1/7p/8/8/2N4P/1P1Q1PP1/3R2K1 w - - 0 1",
+   "choix": [
+    "c3d5",
+    "c3b5",
+    "c3e4"
+   ],
+   "bonne": "c3d5",
+   "explication": "Cd5 attaque la dame e7 et la tour c7 en même temps : les Noirs perdent au moins la tour contre le cavalier. Cb5 n'attaque que la tour, et Ce4 n'attaque rien."
+  },
+  {
+   "id": "q2",
+   "question": "Les Noirs menacent une fourchette de cavalier. Quel coup l'empêche ?",
+   "fen": "4k3/ppp2ppp/8/8/1n6/8/PPP2PPP/R3K2R w - - 0 1",
+   "choix": [
+    "e1d2",
+    "h1g1",
+    "a2a3"
+   ],
+   "bonne": "e1d2",
+   "explication": "Avec Rd2, ton roi protège la case c2 : le cavalier ne peut plus y sauter sans être pris. Après Tg1 ou a3, Cc2+ gagne toujours la tour a1."
+  }
+ ]
+}

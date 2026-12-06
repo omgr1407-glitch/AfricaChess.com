@@ -15,7 +15,9 @@ import { analyserPartie, CATEGORIES } from '../analyse/revue.js';
 import { commenter } from '../pedagogie/commentaires.js';
 import { Echiquier } from './echiquier.js';
 import { ControleurPartie, stockageNavigateur, CLE_JOURNAL } from './controleur-partie.js';
-import { journalEnTexte } from './journal.js';
+import { journalEnTexte, moduleEnTexte } from './journal.js';
+import { creerEcranFourchette } from './ecran-fourchette.js';
+import { NOMS_ETAPES } from '../pedagogie/module-fourchette.js';
 
 const $ = (s) => document.querySelector(s);
 const DONNEES = new URL('../../data/', import.meta.url);
@@ -27,6 +29,7 @@ let config, profils, textes, client;
 let moteurAnalyse = null; // Stockfish pour la nulle et la revue, créé à la demande
 let controleur = null;
 let choix = { adversaire: null, couleur: 'w', approche: null };
+let fourchette = null; // écran du module Fourchette
 
 // ——— Utilitaires ———
 function montrer(id) {
@@ -107,6 +110,15 @@ function afficherAccueil() {
   for (const b of document.querySelectorAll('[data-approche]')) b.onclick = () => { choix.approche = b.dataset.approche; majChoix(); };
   majChoix();
   montrer('ecran-accueil');
+  majModule();
+}
+async function majModule() {
+  try {
+    const m = await fourchette.moduleEnCours();
+    $('#fourchette-resume').textContent = !m ? '5 étapes, environ 30 minutes'
+      : m.etape === 'termine' ? 'Terminé — touche pour voir ton résultat' : `Reprendre : ${NOMS_ETAPES[m.etape]}`;
+    $('#recommencer-fourchette').hidden = !m;
+  } catch { /* données du module absentes : le bouton ouvrira l'erreur */ }
 }
 function majChoix() {
   for (const b of document.querySelectorAll('.adversaire')) b.setAttribute('aria-checked', String(b.dataset.id === choix.adversaire));
@@ -398,7 +410,8 @@ function montrerCoup(m, bouton) {
 
 // ——— Journal ———
 async function copierJournal() {
-  const texte = journalEnTexte(stockage.lire(CLE_JOURNAL) || [], profils);
+  const archives = (await fourchette.modulesArchives()).map((m) => `${moduleEnTexte(m)} (module recommencé ensuite)`);
+  const texte = [journalEnTexte(stockage.lire(CLE_JOURNAL) || [], profils), ...archives, moduleEnTexte(await fourchette.moduleEnCours())].join('\n\n');
   const ok = await copierTexte(texte);
   $('#message-accueil').textContent = ok
     ? 'Journal copié. Collez-le dans la conversation.'
@@ -423,6 +436,13 @@ async function demarrer() {
     $('#chargement').textContent = `Le jeu n'a pas pu démarrer : ${e.message}`;
     return;
   }
+  fourchette = creerEcranFourchette({
+    stockage, client, profils, lireJson, obtenirMoteur, montrer, choisirPromotion, accueil: () => afficherAccueil(),
+  });
+  $('#ouvrir-fourchette').onclick = () => fourchette.ouvrir().catch((e) => { $('#message-accueil').textContent = `Module indisponible : ${e.message}`; });
+  $('#recommencer-fourchette').onclick = async () => {
+    if (await confirmer('Recommencer le module « La fourchette » depuis le début ? Tes résultats actuels restent dans le journal.')) fourchette.ouvrir({ recommencer: true });
+  };
   $('#jouer').onclick = () => commencerPartie();
   $('#copier-journal').onclick = copierJournal;
   $('#retourner').onclick = () => { echiquierPartie.vue.retourner(); dessinerPartie({ animer: false }); };

@@ -148,6 +148,13 @@ button:focus-visible, .bouton:focus-visible { outline: 3px solid var(--selection
 .cat-erreur { background: #d4711a; }
 .cat-gaffe { background: #c8321f; }
 
+/* ——— Module Fourchette ——— */
+.consigne { font-weight: 600; margin: 6px 0; }
+.commentaire.juste { border-color: #2f9e6e; }
+.commentaire.faux { border-color: #c8321f; }
+#f-choix button { font-size: 18px; }
+.module .initiales { font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "DejaVu Sans", serif; font-size: 26px; }
+
 dialog { border: 2px solid var(--trait); border-radius: 14px; background: var(--surface); color: var(--encre); padding: 16px; max-width: 92vw; }
 dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .choix-promotion { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; }

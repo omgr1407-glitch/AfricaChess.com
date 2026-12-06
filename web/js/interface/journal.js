@@ -4,6 +4,7 @@
 // de style, aucun coup sûr ; « secours » si l'approche A a joué à la place de B).
 
 import { sanVersFrancais } from '../regles/notation.js';
+import { NOMS_ETAPES } from '../pedagogie/module-fourchette.js';
 
 export const NOMS_CAUSES = Object.freeze({
   livre: 'livre',
@@ -71,7 +72,7 @@ export function moduleEnTexte(module) {
     L.push(`Application, partie ${i + 1} (${p.id}) : fourchettes gagnantes jouées : ${j} ; fourchettes adverses évitées : ${v}${p.resultat ? '' : ' (en cours)'}`);
   });
   L.push(`Application validée (au moins une fourchette jouée ou évitée) : ${b.application ? 'oui' : 'non'}`);
-  L.push(`Durées : ${Object.entries(b.durees).map(([k, d]) => `${k} ${minutes(d)}`).join(', ')} — total ${minutes(b.total)}`);
+  L.push(`Durées : ${Object.entries(b.durees).map(([k, d]) => `${NOMS_ETAPES[k]} ${minutes(d)}`).join(', ')} — total ${minutes(b.total)}`);
   L.push(`A-15 (moins de 30 min au total, moins de 10 min par étape) : ${ouiNon(b.a15)}`);
   L.push(`Erreurs signalées par le joueur : ${b.signalements}${e.signalements.length ? ' — ' + e.signalements.map((s) => `${s.etape}/${s.id}${s.texte ? ` « ${s.texte} »` : ''}`).join(' ; ') : ''}`);
   const det = (nom) => e.resultats[nom].reponses.map((r) => `${r.id}:${r.reussi ? 'réussi' : `raté (${r.coup}, attendu ${r.attendu})`}`).join(' ');
