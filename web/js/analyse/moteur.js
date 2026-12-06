@@ -118,10 +118,12 @@ export class MoteurUCI {
     if (ligne.startsWith('info ')) {
       const info = lireInfo(ligne);
       if (info) {
-        // Une recherche coupée par sa limite de nœuds peut finir sur une suite tronquée au
-        // premier coup : on garde alors la suite plus longue de l'itération précédente.
+        // Une recherche coupée par sa limite de nœuds peut finir sur une suite tronquée :
+        // on garde alors la suite plus longue de l'itération précédente si elle la prolonge
+        // (ou si la nouvelle suite ne contient que le premier coup).
         const avant = tache.lignes.get(info.multipv);
-        if (avant && info.pv.length < 2 && avant.pv.length > info.pv.length && avant.pv[0] === info.pv[0]) info.pv = avant.pv;
+        if (avant && avant.pv.length > info.pv.length && avant.pv[0] === info.pv[0]
+          && (info.pv.length < 2 || info.pv.every((c, k) => avant.pv[k] === c))) info.pv = avant.pv;
         tache.lignes.set(info.multipv, info);
         tache.derniereInfo = info;
         if (tache.surProgres) tache.surProgres(info);
