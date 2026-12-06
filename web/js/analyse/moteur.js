@@ -27,6 +27,8 @@ export class AnalyseAnnulee extends Error {
  * quand la recherche s'arrête sur sa limite de nœuds, la dernière sortie du moteur peut en
  * contenir une ; l'ignorer laisserait dans sa case MultiPV une ligne d'une itération plus ancienne.
  */
+const COUP_UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+
 export function lireInfo(ligne) {
   if (!ligne.startsWith('info ') || !ligne.includes(' pv ') || !ligne.includes(' score ')) return null;
   const mots = ligne.split(' ');
@@ -45,7 +47,9 @@ export function lireInfo(ligne) {
         break;
       }
       case 'lowerbound': case 'upperbound': info.borne = true; break;
-      case 'pv': info.pv = mots.slice(i + 1); i = mots.length; break;
+      case 'pv': // Stockfish.js ajoute parfois « bmc <x> » après la suite : on ne garde que les coups.
+        while (i + 1 < mots.length && COUP_UCI.test(mots[i + 1])) info.pv.push(mots[++i]);
+        break;
       default: break;
     }
   }
@@ -114,6 +118,10 @@ export class MoteurUCI {
     if (ligne.startsWith('info ')) {
       const info = lireInfo(ligne);
       if (info) {
+        // Une recherche coupée par sa limite de nœuds peut finir sur une suite tronquée au
+        // premier coup : on garde alors la suite plus longue de l'itération précédente.
+        const avant = tache.lignes.get(info.multipv);
+        if (avant && info.pv.length < 2 && avant.pv.length > info.pv.length && avant.pv[0] === info.pv[0]) info.pv = avant.pv;
         tache.lignes.set(info.multipv, info);
         tache.derniereInfo = info;
         if (tache.surProgres) tache.surProgres(info);

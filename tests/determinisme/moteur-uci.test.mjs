@@ -12,6 +12,8 @@ test('lecture des lignes info', () => {
   // Une borne est gardée et marquée (dernière sortie d'une recherche arrêtée sur sa limite de nœuds).
   assert.equal(lireInfo('info depth 3 score cp 10 lowerbound nodes 5 pv e2e4').borne, true);
   assert.equal(lireInfo('info depth 3 nodes 5 pv e2e4'), null);
+  // Stockfish.js ajoute parfois « bmc » après la suite principale.
+  assert.deepEqual(lireInfo('info depth 9 score cp 300 nodes 9 pv d3e1 c2d1 e1f3 bmc 0.5').pv, ['d3e1', 'c2d1', 'e1f3']);
   assert.equal(scoreEnPions({ cp: 150 }, 'b'), -1.5);
   assert.equal(scoreEnPions({ mat: 2 }, 'w'), 98);
   assert.equal(scoreEnPions({ mat: -1 }, 'w'), -99);
