@@ -79,8 +79,18 @@ export async function evaluerFourchette(moteur, fen, uci, { noeuds = 50000, prio
   const geo = ciblesFourchette(fen, uci);
   if (!geo || !geo.fourchette) return { fourchette: false, gagnante: false, bilan: 0, pv: [], cibles: geo ? geo.cibles : [] };
   const r = await moteur.analyser({ fen, noeuds, coupsCherches: [uci], priorite }).promesse;
-  const pv = r.lignes[0] ? r.lignes[0].pv : [uci];
-  const bilan = bilanMateriel(fen, pv[0] === uci ? pv : [uci, ...pv]);
+  let pv = r.lignes[0] && r.lignes[0].pv[0] === uci ? r.lignes[0].pv.slice() : [uci];
+  // Suite trop courte (recherche coupée par sa limite de nœuds) : on la complète par de
+  // nouvelles recherches depuis sa dernière position, pour que le bilan couvre 7 demi-coups.
+  for (let essai = 0; pv.length < DEMI_COUPS_BILAN && essai < 3; essai++) {
+    const g = new Chess(fen);
+    for (const u of pv) g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' });
+    if (g.isGameOver()) break;
+    const suite = await moteur.analyser({ fen: g.fen(), noeuds: Math.ceil(noeuds / 2), priorite }).promesse;
+    if (!suite.lignes[0] || !suite.lignes[0].pv.length) break;
+    pv = pv.concat(suite.lignes[0].pv).slice(0, DEMI_COUPS_BILAN);
+  }
+  const bilan = bilanMateriel(fen, pv);
   return { fourchette: bilan >= 0, gagnante: bilan >= GAIN_GAGNANTE, bilan, pv, cibles: geo.cibles };
 }
 
@@ -90,4 +100,44 @@ export function fourchettesPossibles(fen) {
   return g.moves({ verbose: true })
     .map((m) => m.from + m.to + (m.promotion || ''))
     .filter((u) => { const c = ciblesFourchette(fen, u); return c && c.fourchette; });
+}
+
+/** Même position, mais avec l'autre camp au trait (pas de prise en passant). null si le camp au trait est en échec. */
+export function positionInversee(fen) {
+  const g = new Chess(fen);
+  if (g.inCheck()) return null;
+  const c = fen.split(' ');
+  c[1] = c[1] === 'w' ? 'b' : 'w';
+  c[3] = '-';
+  try { return new Chess(c.join(' ')).fen(); } catch { return null; }
+}
+
+/** Fourchettes gagnantes à la disposition du camp au trait (moteur). */
+export async function fourchettesGagnantes(moteur, fen, options = {}) {
+  const res = [];
+  for (const u of fourchettesPossibles(fen)) {
+    const e = await evaluerFourchette(moteur, fen, u, options);
+    if (e.gagnante) res.push({ uci: u, bilan: e.bilan, pv: e.pv });
+  }
+  return res;
+}
+
+/**
+ * Détection en partie (étape « Appliquer ») pour un coup du joueur.
+ *   jouee  : le coup est une fourchette gagnante ;
+ *   evitee : avant le coup, l'adversaire menaçait une fourchette gagnante (s'il avait eu le trait),
+ *            et après le coup il n'en a plus aucune.
+ * @returns {Promise<{ jouee: boolean, evitee: boolean, fourchette: object | null, menaces: string[] }>}
+ */
+export async function detecterEnPartie(moteur, fenAvant, uci, options = {}) {
+  const e = await evaluerFourchette(moteur, fenAvant, uci, options);
+  const inv = positionInversee(fenAvant);
+  let menaces = [];
+  if (inv) menaces = (await fourchettesGagnantes(moteur, inv, options)).map((m) => m.uci);
+  let evitee = false;
+  if (menaces.length) {
+    const j = jouer(fenAvant, uci);
+    evitee = !!j && !j.g.isGameOver() && (await fourchettesGagnantes(moteur, j.g.fen(), options)).length === 0;
+  }
+  return { jouee: e.gagnante, evitee, fourchette: e.fourchette ? e : null, menaces };
 }

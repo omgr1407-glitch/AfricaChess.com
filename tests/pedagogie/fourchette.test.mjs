@@ -44,3 +44,22 @@ test('avec le moteur : gagnante, puis fourchette apparente qui perd', async () =
     assert.equal(p.fourchette, false, JSON.stringify(p));
   } finally { moteur.fermer(); }
 });
+
+test('détection en partie : fourchette gagnante jouée, fourchette adverse évitée', { timeout: 60000 }, async () => {
+  const { detecterEnPartie, positionInversee } = await import('../../web/js/pedagogie/fourchette.js');
+  const m = creerMoteurNode();
+  await m.pret();
+  try {
+    // Cc7 fourche les deux tours (le fou f4 protège c7).
+    const a = await detecterEnPartie(m, 'r3r1k1/pp3ppp/8/1N6/5B2/8/PP3PPP/2R3K1 w - - 0 1', 'b5c7', { noeuds: 100000 });
+    assert.equal(a.jouee, true);
+    // Les Noirs menacent Cc2+ (roi + tour a1) ; Rd2 protège c2 : fourchette évitée. Tg1 ne l'évite pas.
+    const fen = '4k3/ppp2ppp/8/8/1n6/8/PPP2PPP/R3K2R w - - 0 1';
+    const b = await detecterEnPartie(m, fen, 'e1d2', { noeuds: 100000 });
+    assert.deepEqual(b.menaces, ['b4c2']);
+    assert.equal(b.evitee, true);
+    assert.equal((await detecterEnPartie(m, fen, 'h1g1', { noeuds: 100000 })).evitee, false);
+    // Pas d'inversion quand le camp au trait est en échec.
+    assert.equal(positionInversee('4k3/8/8/8/8/8/8/4K2r w - - 0 1'), null);
+  } finally { m.fermer(); }
+});
