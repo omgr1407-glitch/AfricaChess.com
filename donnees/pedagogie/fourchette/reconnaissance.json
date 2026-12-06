@@ -1,0 +1,383 @@
+{
+ "genere": "2026-12-06T06:35:38.947Z",
+ "regles": {
+  "noeudsFourchette": 200000,
+  "noeudsEval": 400000,
+  "gagnante": "bilan matériel ≥ 2 pions sur 7 demi-coups de la ligne du moteur",
+  "distracteur": "aucune fourchette gagnante ; la fourchette apparente perd du matériel et coûte au moins 1,5 pion ; pas de mat forcé"
+ },
+ "positions": [
+  {
+   "id": "lZ2pk",
+   "source": "https://lichess.org/game/VgsIuhNQ#67",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 991,
+   "fen": "8/5kP1/p3p2P/1p2P3/2p4P/2Pn1B2/2K5/8 b - - 0 34",
+   "type": "fourchette",
+   "solution": "d3e1",
+   "acceptees": [
+    "d3e1"
+   ],
+   "fourchettes": [
+    {
+     "uci": "f7g6",
+     "bilan": -10,
+     "gagnante": false,
+     "pv": [
+      "f7g6",
+      "g7g8q",
+      "g6h6",
+      "f3e4",
+      "d3b4",
+      "c3b4",
+      "a6a5"
+     ]
+    },
+    {
+     "uci": "d3e1",
+     "bilan": 4,
+     "gagnante": true,
+     "pv": [
+      "d3e1",
+      "c2d1",
+      "e1f3",
+      "h4h5",
+      "f3e5",
+      "d1e2",
+      "e5g4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1XHFQ",
+   "source": "https://lichess.org/game/MZaCWYTw#49",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 835,
+   "fen": "6k1/1bp2pqp/p7/1p2P3/5n2/P1P3Q1/2B2PP1/R5K1 b - - 2 25",
+   "type": "fourchette",
+   "solution": "f4e2",
+   "acceptees": [
+    "f4e2"
+   ],
+   "fourchettes": [
+    {
+     "uci": "f4e2",
+     "bilan": 9,
+     "gagnante": true,
+     "pv": [
+      "f4e2",
+      "g1f1",
+      "e2g3",
+      "f2g3",
+      "g7g3",
+      "c2h7",
+      "g8h7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ME6gK",
+   "source": "https://lichess.org/game/qxT6sT2r/black#110",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 872,
+   "fen": "8/2p5/7R/1rk5/8/6KP/8/8 w - - 0 56",
+   "type": "distracteur",
+   "solution": null,
+   "apparente": "h6c6",
+   "verification": {
+    "meilleur": "h6h5",
+    "scoreMeilleur": 12.39,
+    "scoreCoup": -60.86,
+    "ecart": 73.25
+   },
+   "fourchettes": [
+    {
+     "uci": "h6c6",
+     "bilan": -5,
+     "gagnante": false,
+     "pv": [
+      "h6c6",
+      "c5c6",
+      "h3h4",
+      "b5b3",
+      "g3g4",
+      "b3b4",
+      "g4g5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aG0gp",
+   "source": "https://lichess.org/game/C6dVOQUF#47",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 756,
+   "fen": "2r4k/pp1Rn1pp/4Q1n1/q1p5/2B5/2P4K/1P3P1P/5R2 b - - 5 24",
+   "type": "fourchette",
+   "solution": "g6f4",
+   "acceptees": [
+    "g6f8",
+    "g6f4"
+   ],
+   "fourchettes": [
+    {
+     "uci": "g6f8",
+     "bilan": 2,
+     "gagnante": true,
+     "pv": [
+      "g6f8",
+      "e6e7",
+      "f8d7",
+      "f1g1",
+      "g7g6",
+      "g1d1",
+      "a5d8"
+     ]
+    },
+    {
+     "uci": "g6f4",
+     "bilan": 6,
+     "gagnante": true,
+     "pv": [
+      "g6f4",
+      "h3g3",
+      "f4e6",
+      "d7e7",
+      "e6c7",
+      "f1d1",
+      "b7b5"
+     ]
+    },
+    {
+     "uci": "a5c3",
+     "bilan": -2,
+     "gagnante": false,
+     "pv": [
+      "a5c3",
+      "b2c3",
+      "g6f4",
+      "h3g3",
+      "f4e6",
+      "d7e7",
+      "e6c7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vPxbj",
+   "source": "https://lichess.org/game/2thVGkxb#87",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 792,
+   "fen": "8/6pk/8/2R5/5n2/2p5/P4KPP/8 b - - 1 44",
+   "type": "fourchette",
+   "solution": "f4d3",
+   "acceptees": [
+    "f4d3"
+   ],
+   "fourchettes": [
+    {
+     "uci": "f4d3",
+     "bilan": 5,
+     "gagnante": true,
+     "pv": [
+      "f4d3",
+      "f2e2",
+      "d3c5",
+      "e2d1",
+      "h7g6",
+      "d1c2",
+      "c5a4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6JS8y",
+   "source": "https://lichess.org/game/wXR55Pb7/black#64",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 704,
+   "fen": "1r2k3/6Rp/p3p1b1/1p2P3/4p3/P7/1P4PP/5K2 w - - 0 33",
+   "type": "distracteur",
+   "solution": null,
+   "apparente": "g7e7",
+   "verification": {
+    "meilleur": "g7g8",
+    "scoreMeilleur": 4.92,
+    "scoreCoup": -12.26,
+    "ecart": 17.18
+   },
+   "fourchettes": [
+    {
+     "uci": "g7e7",
+     "bilan": -5,
+     "gagnante": false,
+     "pv": [
+      "g7e7",
+      "e8e7",
+      "f1e2",
+      "b8c8",
+      "e2d2",
+      "c8c5",
+      "g2g4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Ld0iw",
+   "source": "https://lichess.org/game/cCeFrC3G/black#78",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 671,
+   "fen": "8/2p5/5k2/p7/1N1P1r1p/2P5/PP4P1/6K1 w - - 0 40",
+   "type": "fourchette",
+   "solution": "b4d5",
+   "acceptees": [
+    "b4d5"
+   ],
+   "fourchettes": [
+    {
+     "uci": "b4d5",
+     "bilan": 2,
+     "gagnante": true,
+     "pv": [
+      "b4d5",
+      "f6f5",
+      "d5f4",
+      "f5f4",
+      "g1h2",
+      "a5a4",
+      "h2h3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4qH3d",
+   "source": "https://lichess.org/game/mQCPuLdN#115",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 975,
+   "fen": "8/8/5k2/1r6/2BP1P2/p4K2/8/1n5R b - - 9 58",
+   "type": "fourchette",
+   "solution": "b1d2",
+   "acceptees": [
+    "b1d2"
+   ],
+   "fourchettes": [
+    {
+     "uci": "b1d2",
+     "bilan": 3,
+     "gagnante": true,
+     "pv": [
+      "b1d2",
+      "f3e2",
+      "d2c4",
+      "e2d3",
+      "c4d6",
+      "h1h6",
+      "f6e7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vhMs9",
+   "source": "https://lichess.org/game/VW4vUMXc/black#94",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 830,
+   "fen": "8/p1r2k2/8/1pp4R/2p2K2/8/PP6/8 w - - 4 48",
+   "type": "distracteur",
+   "solution": null,
+   "apparente": "h5c5",
+   "verification": {
+    "meilleur": "h5h7",
+    "scoreMeilleur": 5.93,
+    "scoreCoup": -61.14,
+    "ecart": 67.07
+   },
+   "fourchettes": [
+    {
+     "uci": "h5c5",
+     "bilan": -4,
+     "gagnante": false,
+     "pv": [
+      "h5c5",
+      "c7c5",
+      "f4e4",
+      "c4c3",
+      "b2c3",
+      "c5c3",
+      "e4d4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gmAts",
+   "source": "https://lichess.org/game/vWkvYojZ#63",
+   "licence": "CC0 (base de puzzles Lichess)",
+   "classement": 969,
+   "fen": "7k/pp1R3p/6p1/6q1/5p1b/1B3P2/PPR2P2/5K2 b - - 3 32",
+   "type": "fourchette",
+   "solution": "g5b5",
+   "acceptees": [
+    "g5b5"
+   ],
+   "fourchettes": [
+    {
+     "uci": "g5g4",
+     "bilan": -3,
+     "gagnante": false,
+     "pv": [
+      "g5g4",
+      "c2c8",
+      "h4d8",
+      "c8d8"
+     ]
+    },
+    {
+     "uci": "g5g2",
+     "bilan": -12,
+     "gagnante": false,
+     "pv": [
+      "g5g2",
+      "f1g2",
+      "h4d8",
+      "c2c8",
+      "g6g5",
+      "c8d8"
+     ]
+    },
+    {
+     "uci": "g5d5",
+     "bilan": -12,
+     "gagnante": false,
+     "pv": [
+      "g5d5",
+      "c2c8",
+      "h4d8",
+      "c8d8",
+      "d5g8",
+      "d8g8"
+     ]
+    },
+    {
+     "uci": "g5b5",
+     "bilan": 4,
+     "gagnante": true,
+     "pv": [
+      "g5b5",
+      "c2c4",
+      "b5d7",
+      "c4f4",
+      "h4f6",
+      "f1g2",
+      "h8g7"
+     ]
+    }
+   ]
+  }
+ ]
+}
