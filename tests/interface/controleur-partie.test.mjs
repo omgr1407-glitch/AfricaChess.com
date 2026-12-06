@@ -147,3 +147,26 @@ test('journal en texte : PGN, temps et cause de chaque coup de l\'adversaire', a
   assert.match(texte, /1\.\.\. e5 \| joueur \| [\d.]+ s \|/);
   assert.match(texte, /\[Result "1-0"\]/);
 });
+
+test('partie courte du module Fourchette : coups de départ, clé propre, arrêt, journal', async () => {
+  const stockage = stockageMemoire();
+  const cle = 'africachess.fourchette-partie';
+  const c = ControleurPartie.nouvelle({
+    profil: profils.fatou, approche: 'A', couleurJoueur: 'w', graine: 'f1', client: clientLocal(), stockage, mode: 'fourchette',
+    coupsDepart: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6'], cle, ...options,
+  });
+  assert.equal(c.partie.fen(), 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4');
+  assert.equal(stockage.lire(CLE_PARTIE), null);
+  c.jouerJoueur('Ng5');
+  await c.tourAdversaire();
+  const r = await ControleurPartie.reprendre({ stockage, client: clientLocal(), profils, cle, ...options });
+  assert.equal(r.partie.fen(), c.partie.fen());
+  r.arreterExercice();
+  assert.equal(r.resultatJoueur(), 'exercice');
+  assert.equal(stockage.lire(cle), null);
+  const j = stockage.lire(CLE_JOURNAL).at(-1);
+  assert.equal(j.mode, 'fourchette');
+  assert.equal(j.debut, 6);
+  assert.equal(j.coups.length, 2);
+  assert.match(j.pgn, /4\. Ng5/);
+});

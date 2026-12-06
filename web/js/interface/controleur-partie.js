@@ -9,6 +9,9 @@
 //   await c.tourAdversaire()   → joue le coup de l'adversaire si c'est à lui
 //   await c.proposerNulle()    → true si acceptée
 //   c.abandonner()
+//   c.arreterExercice()          → fin d'une partie courte du module Fourchette (résultat « * »)
+//   Options : coupsDepart (coups SAN joués d'office avant la partie, hors journal),
+//             cle (clé de sauvegarde, CLE_PARTIE par défaut).
 //   c.surChangement = (c) => {}   c.surReplique = (texte, type) => {}
 //
 // Règles (contrat F-04, F-05, F-06, F-09) :
@@ -34,7 +37,8 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const maintenant = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 export class ControleurPartie {
-  constructor(etat, { partie, client, stockage, evaluer, profil, delaiMinimalMs = DELAI_MINIMAL_MS, delaiSecoursMs = DELAI_SECOURS_MS }) {
+  constructor(etat, { partie, client, stockage, evaluer, profil, delaiMinimalMs = DELAI_MINIMAL_MS, delaiSecoursMs = DELAI_SECOURS_MS, cle = CLE_PARTIE }) {
+    this.cle = cle;
     this.delaiMinimalMs = delaiMinimalMs;
     this.delaiSecoursMs = delaiSecoursMs;
     this.etat = etat; // données sérialisables (voir nouvelle())
@@ -50,7 +54,9 @@ export class ControleurPartie {
   }
 
   /** Nouvelle partie. graine : texte ou nombre ; elle fixe le hasard de l'adversaire et des répliques. */
-  static nouvelle({ profil, approche, couleurJoueur, graine, client, stockage, evaluer, mode = 'libre', ...options }) {
+  static nouvelle({ profil, approche, couleurJoueur, graine, client, stockage, evaluer, mode = 'libre', coupsDepart = [], ...options }) {
+    const partie = new Partie();
+    for (const c of coupsDepart) partie.jouer(c);
     const id = `${Date.now().toString(36)}-${String(graine)}`;
     const etat = {
       version: 1,
@@ -63,25 +69,26 @@ export class ControleurPartie {
       graine: String(graine),
       hasardAdversaire: new Hasard(`${graine}-adversaire`).exporter(),
       hasardRepliques: new Hasard(`${graine}-repliques`).exporter(),
-      partie: { fenDepart: new Partie().fen(), coups: [], finForcee: null },
+      partie: { fenDepart: partie.fenDepart, coups: [], finForcee: null },
+      debut: coupsDepart.length, // demi-coups joués d'office (absents du journal)
       journal: [], // un élément par demi-coup : { san, uci, couleur, dureeMs, cause?, details? }
       derniereRepliqueCoup: -Infinity,
       nullesProposees: 0,
     };
-    const c = new ControleurPartie(etat, { partie: new Partie(), client, stockage, evaluer, profil, ...options });
+    const c = new ControleurPartie(etat, { partie, client, stockage, evaluer, profil, ...options });
     c.sauvegarder();
     return c;
   }
 
   /** Reprend la partie sauvegardée, si elle existe et n'est pas terminée. */
-  static async reprendre({ stockage, client, profils, evaluer, ...options }) {
-    const etat = stockage.lire(CLE_PARTIE);
+  static async reprendre({ stockage, client, profils, evaluer, cle = CLE_PARTIE, ...options }) {
+    const etat = stockage.lire(cle);
     if (!etat || etat.version !== 1) return null;
     const profil = profils[etat.adversaire];
     if (!profil) return null;
     const partie = await Partie.importerProgressif(etat.partie);
-    if (partie.estTerminee()) { stockage.effacer(CLE_PARTIE); return null; }
-    return new ControleurPartie(etat, { partie, client, stockage, evaluer, profil, ...options });
+    if (partie.estTerminee()) { stockage.effacer(cle); return null; }
+    return new ControleurPartie(etat, { partie, client, stockage, evaluer, profil, cle, ...options });
   }
 
   get couleurAdversaire() { return this.etat.couleurJoueur === 'w' ? 'b' : 'w'; }
@@ -93,14 +100,14 @@ export class ControleurPartie {
     this.etat.partie = {
       fenDepart: this.partie.fenDepart,
       coups: this.partie.historiqueDetaille().map((c) => c.uci),
-      finForcee: this.partie.estTerminee() && [RAISONS_FIN.ABANDON, RAISONS_FIN.NULLE_ACCEPTEE].includes(this.partie.etatFin().raison)
+      finForcee: this.partie.estTerminee() && [RAISONS_FIN.ABANDON, RAISONS_FIN.NULLE_ACCEPTEE, RAISONS_FIN.FIN_EXERCICE].includes(this.partie.etatFin().raison)
         ? { raison: this.partie.etatFin().raison, resultat: this.partie.etatFin().resultat } : null,
     };
     if (this.partie.estTerminee()) {
       this._archiver();
-      this.stockage.effacer(CLE_PARTIE);
+      this.stockage.effacer(this.cle);
     } else {
-      this.stockage.ecrire(CLE_PARTIE, this.etat);
+      this.stockage.ecrire(this.cle, this.etat);
     }
   }
 
@@ -181,10 +188,18 @@ export class ControleurPartie {
     this.surChangement(this);
   }
 
-  /** Résultat vu du joueur : 'victoire' | 'defaite' | 'nulle' | null. */
+  arreterExercice() {
+    if (this.partie.estTerminee()) return;
+    this.partie.terminer(RAISONS_FIN.FIN_EXERCICE, '*');
+    this.sauvegarder();
+    this.surChangement(this);
+  }
+
+  /** Résultat vu du joueur : 'victoire' | 'defaite' | 'nulle' | 'exercice' | null. */
   resultatJoueur() {
     const f = this.partie.etatFin();
     if (!f.terminee) return null;
+    if (f.resultat === '*') return 'exercice';
     if (f.resultat === '1/2-1/2') return 'nulle';
     return (f.resultat === '1-0') === (this.etat.couleurJoueur === 'w') ? 'victoire' : 'defaite';
   }
@@ -210,7 +225,7 @@ export class ControleurPartie {
       id: this.etat.id, date: this.etat.date, mode: this.etat.mode, adversaire: this.etat.adversaire, approche: this.etat.approche,
       couleurJoueur: this.etat.couleurJoueur, graine: this.etat.graine, resultat: f.resultat, raison: f.raison,
       pgn: this.partie.pgn({ Event: 'AfricaChess phase 0', White: blancs, Black: noirs, Date: this.etat.date.slice(0, 10).replace(/-/g, '.') }),
-      coups: this.etat.journal, nullesProposees: this.etat.nullesProposees,
+      coups: this.etat.journal, nullesProposees: this.etat.nullesProposees, debut: this.etat.debut || 0,
     };
   }
 

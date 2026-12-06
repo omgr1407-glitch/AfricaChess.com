@@ -20,6 +20,7 @@ export const RAISONS_FIN = Object.freeze({
   REPETITION: 'triple-repetition',
   ABANDON: 'abandon',
   NULLE_ACCEPTEE: 'nulle-acceptee',
+  FIN_EXERCICE: 'fin-exercice', // partie courte du module Fourchette arrêtée après son nombre de coups
 });
 
 /** Convertit un coup chess.js détaillé en objet simple et sérialisable. */
@@ -141,7 +142,7 @@ export class Partie {
 
   /** Termine la partie par abandon ou nulle acceptée. */
   terminer(raison, resultat) {
-    if (![RAISONS_FIN.ABANDON, RAISONS_FIN.NULLE_ACCEPTEE].includes(raison)) {
+    if (![RAISONS_FIN.ABANDON, RAISONS_FIN.NULLE_ACCEPTEE, RAISONS_FIN.FIN_EXERCICE].includes(raison)) {
       throw new Error(`Raison de fin forcée inconnue : ${raison}`);
     }
     this._finForcee = { raison, resultat };
