@@ -25,13 +25,21 @@ const NOMS_MODES = { aveugle: ", test à l'aveugle", fourchette: ', module Fourc
  * @param {object[]} entrees entrées du journal (ControleurPartie#entreeJournal), de la plus ancienne à la plus récente
  * @param {Record<string, { nom: string }>} profils
  */
-export function journalEnTexte(entrees, profils = {}) {
+export function journalEnTexte(entrees, profils = {}, { masquerAveugle = false, devinettes = {} } = {}) {
   if (!entrees.length) return 'Journal AfricaChess : aucune partie terminée.';
   const L = [`Journal AfricaChess — ${entrees.length} partie(s)`, ''];
   entrees.forEach((e, n) => {
-    const nom = (profils[e.adversaire] && profils[e.adversaire].nom) || e.adversaire;
+    const vrai = (profils[e.adversaire] && profils[e.adversaire].nom) || e.adversaire;
+    // Test à l'aveugle : l'adversaire reste caché tant que les 6 réponses ne sont pas données.
+    const nom = e.mode === 'aveugle' && masquerAveugle ? 'Adversaire mystère' : vrai;
     const date = new Date(e.date).toLocaleString('fr-FR');
     L.push(`=== Partie ${n + 1} — ${date} — ${nom}, approche ${e.approche}${NOMS_MODES[e.mode] || ''} — joueur avec les ${e.couleurJoueur === 'w' ? 'Blancs' : 'Noirs'} — ${e.resultat} (${NOMS_RAISONS[e.raison] || e.raison}) — graine ${e.graine} ===`);
+    if (e.mode === 'aveugle') {
+      const r = devinettes[e.id];
+      const nr = r ? (profils[r] && profils[r].nom) || r : null;
+      L.push(`Réponse du joueur : ${nr || 'pas encore donnée'}${r && !masquerAveugle ? (r === e.adversaire ? ' (juste)' : ' (faux)') : ''}`);
+    }
+    if (e.memoireMo != null) L.push(`Mémoire de la page à la fin : ${e.memoireMo} Mo`);
     L.push(e.pgn, '');
     L.push('Coup | Qui | Temps | Cause simulée');
     e.coups.forEach((c, i) => {

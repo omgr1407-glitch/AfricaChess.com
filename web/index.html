@@ -16,6 +16,7 @@
     <h1>AfricaChess</h1>
     <p class="sous-titre">Écran de test — phase 0</p>
   </header>
+  <button type="button" id="ouvrir-tests" class="large">Tests de la phase 0 : par où commencer ?</button>
   <h2 id="titre-adversaires">Choisis ton adversaire</h2>
   <div id="adversaires" class="liste-adversaires" role="radiogroup" aria-labelledby="titre-adversaires"></div>
   <h2 id="titre-couleur">Ta couleur</h2>
@@ -76,6 +77,10 @@
   <div id="echiquier-partie"></div>
   <div id="fin-partie" class="fin" hidden>
     <p id="fin-texte" role="status"></p>
+    <div id="devinette" hidden>
+      <p>Contre qui penses-tu avoir joué ?</p>
+      <div class="actions" id="devinette-choix"></div>
+    </div>
     <div class="actions">
       <button type="button" id="revoir" class="principal">Revoir la partie</button>
       <button type="button" id="nouvelle">Nouvelle partie</button>
@@ -105,6 +110,19 @@
   <div class="actions">
     <button type="button" id="revue-arreter">Arrêter l'analyse</button>
   </div>
+</section>
+
+<!-- Tests humains (contrat 2.8.3) : ordre, durées, état, questionnaire. -->
+<section id="ecran-tests" class="ecran" hidden>
+  <header class="entete-revue">
+    <button type="button" id="t-retour" aria-label="Retour à l'accueil">← Accueil</button>
+    <h2>Tests de la phase 0</h2>
+  </header>
+  <p class="doux">Fais les tests dans cet ordre, sur le Galaxy A05, avec Chrome. Tu peux t'arrêter et reprendre plus tard : tout est sauvegardé sur le téléphone. Durée totale : environ 4 h 30, en plusieurs fois.</p>
+  <ol id="t-etapes" class="etapes-tests"></ol>
+  <div id="t-questionnaire" class="questionnaire"></div>
+  <button type="button" id="t-copier" class="principal large">Copier le journal</button>
+  <p id="t-message" class="message" role="status"></p>
 </section>
 
 <!-- Module « La fourchette » (contrat 2.7). -->

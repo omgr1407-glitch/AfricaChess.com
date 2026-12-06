@@ -300,11 +300,11 @@ export function creerEcranFourchette(ctx) {
     consigne(`${p.titre}. Tu as les Blancs, ${ctx.profils[p.adversaire].nom} les Noirs. Cherche une fourchette, et surveille les siennes. ${p.coupsMax} coups.`);
     texte([`Indice : ${p.indice}`]);
     detections = [];
-    controleur = await ControleurPartie.reprendre({ stockage: ctx.stockage, client: ctx.client, profils: ctx.profils, cle: CLE_PARTIE_MODULE });
+    controleur = await ControleurPartie.reprendre({ stockage: ctx.stockage, client: ctx.client, profils: ctx.profils, cle: CLE_PARTIE_MODULE, complementJournal: ctx.complementJournal });
     if (!controleur) {
       controleur = ControleurPartie.nouvelle({
         profil: ctx.profils[p.adversaire], approche: 'A', couleurJoueur: p.couleurJoueur, graine: p.suivi.graine,
-        client: ctx.client, stockage: ctx.stockage, mode: 'fourchette', coupsDepart: p.coups, cle: CLE_PARTIE_MODULE,
+        client: ctx.client, stockage: ctx.stockage, mode: 'fourchette', coupsDepart: p.coups, cle: CLE_PARTIE_MODULE, complementJournal: ctx.complementJournal,
       });
     }
     controleur.surChangement = () => dessinerPartie();

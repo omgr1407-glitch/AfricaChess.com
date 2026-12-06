@@ -148,6 +148,16 @@ button:focus-visible, .bouton:focus-visible { outline: 3px solid var(--selection
 .cat-erreur { background: #d4711a; }
 .cat-gaffe { background: #c8321f; }
 
+/* ——— Tests humains ——— */
+.etapes-tests { padding-left: 1.3em; display: grid; gap: 12px; }
+.etapes-tests li { background: var(--surface); border: 2px solid var(--trait); border-radius: 12px; padding: 8px 12px; }
+.etapes-tests li.fait { border-color: #2f9e6e; }
+.etapes-tests h3 { margin: 2px 0; }
+.etapes-tests p { margin: 4px 0; }
+.etapes-tests .statut { font-weight: 600; }
+.questionnaire .note { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 12px; }
+.questionnaire .note button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
 /* ——— Module Fourchette ——— */
 .consigne { font-weight: 600; margin: 6px 0; }
 .commentaire.juste { border-color: #2f9e6e; }

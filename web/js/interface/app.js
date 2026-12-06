@@ -18,6 +18,9 @@ import { ControleurPartie, stockageNavigateur, CLE_JOURNAL } from './controleur-
 import { journalEnTexte, moduleEnTexte } from './journal.js';
 import { creerEcranFourchette } from './ecran-fourchette.js';
 import { NOMS_ETAPES } from '../pedagogie/module-fourchette.js';
+import {
+  lireTests, ordreAveugle, noterDevinette, noterQuestion, mesures, testsEnTexte, QUESTIONS, ADVERSAIRES, PARTIES_LIBRES, SERIE_A17,
+} from './tests-humains.js';
 
 const $ = (s) => document.querySelector(s);
 const DONNEES = new URL('../../data/', import.meta.url);
@@ -30,6 +33,13 @@ let moteurAnalyse = null; // Stockfish pour la nulle et la revue, créé à la d
 let controleur = null;
 let choix = { adversaire: null, couleur: 'w', approche: null };
 let fourchette = null; // écran du module Fourchette
+const CLE_RAPPORT_BANC = 'africachess.banc-rapport'; // écrit par le banc d'essai (banc.js)
+// A-17 : identifiant de ce chargement de page et mémoire utilisée, notés à la fin de chaque partie.
+const CHARGEMENT = Date.now().toString(36);
+const complementJournal = () => ({
+  chargement: CHARGEMENT,
+  memoireMo: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 104857.6) / 10 : null,
+});
 
 // ——— Utilitaires ———
 function montrer(id) {
@@ -171,28 +181,32 @@ function evaluerNulle(fen) {
   });
 }
 
-async function commencerPartie() {
-  const profil = profils[choix.adversaire];
-  await presenter(profil);
-  const couleur = choix.couleur === 'hasard' ? (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'w' : 'b') : choix.couleur;
+async function commencerPartie({ aveugle = null } = {}) {
+  // Test à l'aveugle : adversaire imposé et caché, pas de présentation, couleur au hasard, approche par défaut.
+  const profil = profils[aveugle || choix.adversaire];
+  if (!aveugle) await presenter(profil);
+  const pref = aveugle ? 'hasard' : choix.couleur;
+  const couleur = pref === 'hasard' ? (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'w' : 'b') : pref;
   const graine = crypto.getRandomValues(new Uint32Array(1))[0];
   controleur = ControleurPartie.nouvelle({
-    profil, approche: choix.approche || config.approche_par_defaut[profil.id], couleurJoueur: couleur, graine, client, stockage, evaluer: evaluerNulle,
+    profil, approche: aveugle ? config.approche_par_defaut[profil.id] : choix.approche || config.approche_par_defaut[profil.id],
+    couleurJoueur: couleur, graine, client, stockage, evaluer: evaluerNulle, mode: aveugle ? 'aveugle' : 'libre', complementJournal,
   });
   ouvrirPartie();
 }
 
 function ouvrirPartie() {
   const c = controleur;
-  initiales($('#partie-initiales'), c.profil);
-  $('#partie-nom').textContent = c.profil.nom + (modeDev ? ` (approche ${c.etat.approche})` : '');
+  const aveugle = c.etat.mode === 'aveugle';
+  initiales($('#partie-initiales'), aveugle ? { initiales: '?', couleur: '#777' } : c.profil);
+  $('#partie-nom').textContent = aveugle ? 'Adversaire mystère' : c.profil.nom + (modeDev ? ` (approche ${c.etat.approche})` : '');
   if (!echiquierPartie.vue) echiquierPartie.vue = new Echiquier($('#echiquier-partie'), { surCase: toucherCase });
   echiquierPartie.vue.retourner(c.etat.couleurJoueur === 'b');
   echiquierPartie.selection = null;
   echiquierPartie.cibles = new Map();
   $('#replique').hidden = true;
-  c.surChangement = () => dessinerPartie();
-  c.surReplique = (texte) => montrerReplique(texte);
+  c.surChangement = () => { if (controleur === c) dessinerPartie(); }; // une partie quittée ne redessine plus l'écran
+  c.surReplique = (texte) => { if (!aveugle) montrerReplique(texte); }; // les répliques trahiraient l'adversaire
   montrer('ecran-partie');
   dessinerPartie({ animer: false });
   obtenirMoteur(); // préparé pendant la partie, pour la nulle et la revue
@@ -222,7 +236,7 @@ function dessinerPartie({ animer = true } = {}) {
   const fin = p.etatFin();
   let etat;
   if (fin.terminee) etat = 'Partie terminée';
-  else if (c.reflexionAdversaire) etat = `${c.profil.nom} réfléchit…`;
+  else if (c.reflexionAdversaire) etat = `${c.etat.mode === 'aveugle' ? 'L\'adversaire' : c.profil.nom} réfléchit…`;
   else if (c.estAuJoueur()) etat = p.enEchec() ? 'Échec ! À toi de jouer.' : 'À toi de jouer.';
   else etat = '';
   $('#partie-etat').textContent = etat;
@@ -242,9 +256,11 @@ function dessinerPartie({ animer = true } = {}) {
   $('#fin-partie').hidden = !fin.terminee;
   if (fin.terminee) {
     const r = c.resultatJoueur();
-    const titre = r === 'victoire' ? 'Victoire !' : r === 'defaite' ? `${c.profil.nom} gagne.` : 'Partie nulle.';
+    const nomFin = c.etat.mode === 'aveugle' ? 'L\'adversaire' : c.profil.nom;
+    const titre = r === 'victoire' ? 'Victoire !' : r === 'defaite' ? `${nomFin} gagne.` : 'Partie nulle.';
     $('#fin-texte').textContent = `${titre} (${NOMS_FIN[fin.raison] || fin.raison})`;
   }
+  majDevinette(c, fin.terminee);
 }
 
 async function toucherCase(nom) {
@@ -408,12 +424,133 @@ function montrerCoup(m, bouton) {
   }
 }
 
+// ——— Test à l'aveugle : réponse après la partie ———
+function majDevinette(c, terminee) {
+  const aveugle = c.etat.mode === 'aveugle';
+  const repondu = !!lireTests(stockage).devinettes[c.etat.id];
+  $('#devinette').hidden = !(aveugle && terminee && !repondu);
+  $('#revoir').hidden = aveugle; // la revue nomme l'adversaire
+  $('#nouvelle').textContent = aveugle ? 'Retour aux tests' : 'Nouvelle partie';
+  $('#nouvelle').disabled = aveugle && terminee && !repondu;
+  if (!aveugle || !terminee || repondu) return;
+  const z = $('#devinette-choix');
+  z.innerHTML = '';
+  for (const id of ADVERSAIRES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = profils[id].nom;
+    b.onclick = () => { noterDevinette(stockage, c.etat.id, id); $('#fin-texte').textContent += ' Réponse enregistrée.'; majDevinette(c, true); };
+    z.append(b);
+  }
+}
+
+// ——— Écran « Tests » (contrat 2.8.3) ———
+async function afficherTests() {
+  const journal = stockage.lire(CLE_JOURNAL) || [];
+  const tests = lireTests(stockage);
+  const m = mesures(journal, tests);
+  const banc = stockage.lire(CLE_RAPPORT_BANC);
+  const mod = await fourchette.moduleEnCours();
+  const ordre = ordreAveugle(stockage);
+  const libresFaites = ADVERSAIRES.every((a) => m.libres[a].jouees >= PARTIES_LIBRES);
+  const etapes = [
+    {
+      titre: 'Banc d\'essai', duree: '10 min',
+      detail: 'Mesure la vitesse du jeu sur le téléphone (A-01 à A-04). Branche le téléphone, ferme les autres applications, garde l\'écran allumé. Si une mesure bloque plus de 5 minutes, reviens ici : ce qui a été mesuré est gardé.',
+      statut: banc ? `Dernier passage : ${new Date(banc.date).toLocaleString('fr-FR')} (${banc.statut})` : 'Pas encore fait', fait: banc && banc.statut === 'terminé',
+      bouton: 'Ouvrir le banc d\'essai', action: () => { location.href = 'banc.html'; },
+    },
+    {
+      titre: 'Test à l\'aveugle', duree: '6 parties, environ 1 h',
+      detail: 'Tu joues 6 parties contre un adversaire caché (2 fois chacun, dans un ordre tiré au hasard). Après chaque partie, dis contre qui tu penses avoir joué. Fais ce test AVANT la série libre.',
+      statut: `${m.aveugle.devinees} sur 6 terminées`, fait: m.aveugle.devinees >= 6,
+      bouton: m.aveugle.devinees < 6 ? `Jouer la partie ${m.aveugle.devinees + 1} sur 6` : null,
+      action: () => commencerPartie({ aveugle: ordre[m.aveugle.devinees] }),
+    },
+    {
+      titre: 'Série libre', duree: '15 parties, environ 2 h 30 (en plusieurs fois)',
+      detail: `Au moins ${PARTIES_LIBRES} parties contre chaque adversaire, depuis l'accueil. Une fois dans la série, joue ${SERIE_A17} parties d'affilée sans fermer ni recharger la page (test de stabilité A-17).`,
+      statut: ADVERSAIRES.map((a) => `${profils[a].nom} ${Math.min(m.libres[a].jouees, PARTIES_LIBRES)}/${PARTIES_LIBRES}`).join(' · ') + ` — série sans rechargement : ${m.a17.serie}/${SERIE_A17}`,
+      fait: libresFaites && m.a17.serie >= SERIE_A17,
+      bouton: 'Choisir un adversaire', action: () => afficherAccueil(),
+    },
+    {
+      titre: 'Module « La fourchette »', duree: 'environ 30 min, d\'une traite si possible',
+      detail: 'Les 5 étapes dans l\'ordre. Si une position te semble fausse, touche « Signaler une erreur ».',
+      statut: !mod ? 'Pas commencé' : mod.etape === 'termine' ? 'Terminé' : `En cours : ${NOMS_ETAPES[mod.etape]}`, fait: !!mod && mod.etape === 'termine',
+      bouton: mod && mod.etape === 'termine' ? null : 'Ouvrir le module', action: () => fourchette.ouvrir(),
+    },
+    {
+      titre: 'Questionnaire', duree: '2 min',
+      detail: 'Réponds aux 6 questions ci-dessous (1 = pas du tout, 5 = tout à fait), à la fin de tous les tests.',
+      statut: `${QUESTIONS.filter((q) => tests.questionnaire[q.id] != null).length} sur ${QUESTIONS.length} réponses`,
+      fait: QUESTIONS.every((q) => tests.questionnaire[q.id] != null),
+    },
+    {
+      titre: 'Envoyer les résultats', duree: '1 min',
+      detail: 'Touche « Copier le journal » (en bas) et colle le texte dans la conversation. Tous les résultats y sont : banc d\'essai, parties, test à l\'aveugle, module, questionnaire.',
+      statut: '', fait: false,
+    },
+  ];
+  const ol = $('#t-etapes');
+  ol.innerHTML = '';
+  for (const e of etapes) {
+    const li = document.createElement('li');
+    if (e.fait) li.className = 'fait';
+    li.innerHTML = '<h3></h3><p class="doux"></p><p></p><p class="statut"></p>';
+    li.children[0].textContent = e.titre;
+    li.children[1].textContent = `Durée : ${e.duree}`;
+    li.children[2].textContent = e.detail;
+    li.children[3].textContent = e.fait ? `✓ ${e.statut || 'Fait'}` : e.statut;
+    if (e.bouton) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'principal';
+      b.textContent = e.bouton;
+      b.onclick = e.action;
+      li.append(b);
+    }
+    ol.append(li);
+  }
+  const q = $('#t-questionnaire');
+  q.innerHTML = '<h3>Questionnaire</h3>';
+  for (const x of QUESTIONS) {
+    const p = document.createElement('p');
+    p.textContent = x.texte;
+    const notes = document.createElement('div');
+    notes.className = 'note';
+    notes.setAttribute('role', 'group');
+    notes.setAttribute('aria-label', x.texte);
+    for (let n = 1; n <= 5; n++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(n);
+      b.setAttribute('aria-pressed', String(tests.questionnaire[x.id] === n));
+      b.onclick = () => { noterQuestion(stockage, x.id, n); afficherTests(); };
+      notes.append(b);
+    }
+    q.append(p, notes);
+  }
+  $('#t-message').textContent = '';
+  if ($('#ecran-tests').hidden) montrer('ecran-tests');
+}
+
 // ——— Journal ———
 async function copierJournal() {
-  const archives = (await fourchette.modulesArchives()).map((m) => `${moduleEnTexte(m)} (module recommencé ensuite)`);
-  const texte = [journalEnTexte(stockage.lire(CLE_JOURNAL) || [], profils), ...archives, moduleEnTexte(await fourchette.moduleEnCours())].join('\n\n');
+  const journal = stockage.lire(CLE_JOURNAL) || [];
+  const tests = lireTests(stockage);
+  const m = mesures(journal, tests);
+  const banc = stockage.lire(CLE_RAPPORT_BANC);
+  const archives = (await fourchette.modulesArchives()).map((x) => `${moduleEnTexte(x)} (module recommencé ensuite)`);
+  const texte = [
+    testsEnTexte(m, profils),
+    banc ? `=== Banc d'essai (${new Date(banc.date).toLocaleString('fr-FR')}, ${banc.statut}) ===\n${banc.texte}` : '=== Banc d\'essai : pas encore fait ===',
+    moduleEnTexte(await fourchette.moduleEnCours()), ...archives,
+    journalEnTexte(journal, profils, { masquerAveugle: m.aveugle.devinees < 6, devinettes: tests.devinettes }),
+  ].join('\n\n');
   const ok = await copierTexte(texte);
-  $('#message-accueil').textContent = ok
+  const cible = $('#ecran-tests').hidden ? $('#message-accueil') : $('#t-message');
+  cible.textContent = ok
     ? 'Journal copié. Collez-le dans la conversation.'
     : 'Copie automatique refusée : sélectionnez le texte ci-dessous et copiez-le.';
   if (!ok) {
@@ -421,7 +558,7 @@ async function copierJournal() {
     zone.value = texte;
     zone.rows = 8;
     zone.style.width = '100%';
-    $('#message-accueil').append(zone);
+    cible.append(zone);
     zone.select();
   }
 }
@@ -437,13 +574,16 @@ async function demarrer() {
     return;
   }
   fourchette = creerEcranFourchette({
-    stockage, client, profils, lireJson, obtenirMoteur, montrer, choisirPromotion, accueil: () => afficherAccueil(),
+    stockage, client, profils, lireJson, obtenirMoteur, montrer, choisirPromotion, accueil: () => afficherAccueil(), complementJournal,
   });
   $('#ouvrir-fourchette').onclick = () => fourchette.ouvrir().catch((e) => { $('#message-accueil').textContent = `Module indisponible : ${e.message}`; });
   $('#recommencer-fourchette').onclick = async () => {
     if (await confirmer('Recommencer le module « La fourchette » depuis le début ? Tes résultats actuels restent dans le journal.')) fourchette.ouvrir({ recommencer: true });
   };
   $('#jouer').onclick = () => commencerPartie();
+  $('#ouvrir-tests').onclick = () => afficherTests();
+  $('#t-retour').onclick = () => afficherAccueil();
+  $('#t-copier').onclick = copierJournal;
   $('#copier-journal').onclick = copierJournal;
   $('#retourner').onclick = () => { echiquierPartie.vue.retourner(); dessinerPartie({ animer: false }); };
   $('#abandon').onclick = async () => { if (await confirmer('Abandonner la partie ?')) controleur.abandonner(); };
@@ -454,13 +594,17 @@ async function demarrer() {
     if (!ok) $('#partie-etat').textContent = `${controleur.profil.nom} refuse la nulle. À toi de jouer.`;
   };
   $('#revoir').onclick = () => ouvrirRevue();
-  $('#nouvelle').onclick = () => { controleur = null; afficherAccueil(); };
+  $('#nouvelle').onclick = () => {
+    const aveugle = controleur && controleur.etat.mode === 'aveugle';
+    controleur = null;
+    if (aveugle) afficherTests(); else afficherAccueil();
+  };
   $('#revue-arreter').onclick = arreterRevue;
   $('#revue-retour').onclick = () => { arreterRevue(); controleur = null; afficherAccueil(); };
   if (!stockage.persistant) $('#message-accueil').textContent = 'Attention : ce navigateur ne permet pas de sauvegarder la partie.';
 
   // F-05 : une partie interrompue reprend à l'ouverture.
-  controleur = await ControleurPartie.reprendre({ stockage, client, profils, evaluer: evaluerNulle });
+  controleur = await ControleurPartie.reprendre({ stockage, client, profils, evaluer: evaluerNulle, complementJournal });
   if (controleur) ouvrirPartie(); else afficherAccueil();
 }
 
