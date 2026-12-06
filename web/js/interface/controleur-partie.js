@@ -37,8 +37,9 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const maintenant = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 export class ControleurPartie {
-  constructor(etat, { partie, client, stockage, evaluer, profil, delaiMinimalMs = DELAI_MINIMAL_MS, delaiSecoursMs = DELAI_SECOURS_MS, cle = CLE_PARTIE }) {
+  constructor(etat, { partie, client, stockage, evaluer, profil, delaiMinimalMs = DELAI_MINIMAL_MS, delaiSecoursMs = DELAI_SECOURS_MS, cle = CLE_PARTIE, complementJournal = () => ({}) }) {
     this.cle = cle;
+    this.complementJournal = complementJournal; // champs ajoutés à l'entrée du journal (mémoire, chargement de page)
     this.delaiMinimalMs = delaiMinimalMs;
     this.delaiSecoursMs = delaiSecoursMs;
     this.etat = etat; // données sérialisables (voir nouvelle())
@@ -147,6 +148,7 @@ export class ControleurPartie {
       }
       const reste = this.delaiMinimalMs - (maintenant() - t0);
       if (reste > 0) await attendre(reste);
+      if (this.partie.estTerminee()) return null; // abandon pendant la réflexion de l'adversaire
       const joue = this.partie.jouer(rep.decision.uci);
       this.etat.hasardAdversaire = rep.hasard;
       this.etat.journal.push({
@@ -219,13 +221,15 @@ export class ControleurPartie {
   /** Entrée du journal (F-09) pour cette partie. */
   entreeJournal() {
     const f = this.partie.etatFin();
-    const blancs = this.etat.couleurJoueur === 'w' ? 'Joueur' : this.profil.nom;
-    const noirs = this.etat.couleurJoueur === 'w' ? this.profil.nom : 'Joueur';
+    const nomAdversaire = this.etat.mode === 'aveugle' ? 'Adversaire mystère' : this.profil.nom;
+    const blancs = this.etat.couleurJoueur === 'w' ? 'Joueur' : nomAdversaire;
+    const noirs = this.etat.couleurJoueur === 'w' ? nomAdversaire : 'Joueur';
     return {
       id: this.etat.id, date: this.etat.date, mode: this.etat.mode, adversaire: this.etat.adversaire, approche: this.etat.approche,
       couleurJoueur: this.etat.couleurJoueur, graine: this.etat.graine, resultat: f.resultat, raison: f.raison,
       pgn: this.partie.pgn({ Event: 'AfricaChess phase 0', White: blancs, Black: noirs, Date: this.etat.date.slice(0, 10).replace(/-/g, '.') }),
       coups: this.etat.journal, nullesProposees: this.etat.nullesProposees, debut: this.etat.debut || 0,
+      ...this.complementJournal(),
     };
   }
 
